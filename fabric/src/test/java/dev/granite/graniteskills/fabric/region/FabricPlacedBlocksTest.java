@@ -105,9 +105,12 @@ class FabricPlacedBlocksTest {
 
     @Test
     void failedWriteStaysDirtyUntilALaterFlushSucceeds() throws Exception {
-        Path file = temp.resolve("readonly.txt");
+        Path file = temp.resolve("blocked.txt");
         Files.writeString(file, "world 0 0 0\n");
-        assertTrue(file.toFile().setWritable(false));
+        // A read-only target only blocks the temp-file rename on Windows; POSIX allows it.
+        // A non-empty directory at the temp path fails the write on every platform.
+        Path blocker = file.resolveSibling(file.getFileName() + ".tmp");
+        Path blockerChild = Files.createDirectories(blocker.resolve("keep"));
         FabricPlacedBlocks.open(file);
         BlockPos pos = new BlockPos(9, 9, 9);
         FabricPlacedBlocks.mark("world", pos);
@@ -116,7 +119,8 @@ class FabricPlacedBlocksTest {
         String blocked = Files.readString(file);
         assertFalse(blocked.contains("world 9 9 9"), blocked);
 
-        assertTrue(file.toFile().setWritable(true));
+        Files.delete(blockerChild);
+        Files.delete(blocker);
         FabricPlacedBlocks.flush();
         String written = Files.readString(file);
         assertTrue(written.contains("world 9 9 9"), written);
