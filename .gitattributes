@@ -1,0 +1,38 @@
+# Keep source and config files on LF so Windows core.autocrlf=true does not
+# rewrite tracked files to CRLF and fail Checkstyle's LF requirement.
+* text=auto eol=lf
+
+*.java text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.sql text eol=lf
+*.properties text eol=lf
+*.xml text eol=lf
+*.txt text eol=lf
+*.gradle text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+
+# Windows command scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary

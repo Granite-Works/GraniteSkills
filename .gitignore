@@ -43,6 +43,11 @@ bukkit/run/
 # Fabric Loom runServer/runClient — worlds, logs, caches (safe to delete to reset)
 fabric/run/
 
+# CI checkout of the separate GraniteLib repository
+.granitelib/
+# Optional local compile jar copied from Granite-Library; *.jar already ignores it
+libs/*.jar
+
 # Timestamped copies of every Fabric mod build (see :fabric:archiveFabricModJar); keep locally
 fabric-mod-jar-history/
 

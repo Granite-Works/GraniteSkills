@@ -1,7 +1,7 @@
 name: Build Plugin with Gradle
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
   pull_request:
 permissions:
   contents: read
@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Checkout GraniteLib
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: Granite-Works/Granite-Library
+          path: .granitelib
       - name: Set up JDK 25
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
         with:
@@ -17,8 +22,13 @@ jobs:
           distribution: temurin
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
-      - name: Build with Gradle
+      - name: Build GraniteLib
+        working-directory: .granitelib
         run: ./gradlew build --refresh-dependencies
+      - name: Build with Gradle
+        run: |
+          LIB_VER=$(grep '^granitelibVersion=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          ./gradlew build --refresh-dependencies -PgranitelibJar=".granitelib/granitelib-fabric/build/libs/granitelib-fabric-${LIB_VER}.jar"
       - name: Collect install jars
         run: |
           mkdir -p dist
@@ -26,11 +36,6 @@ jobs:
           # -bukkit suffix so the two files, which share a version, do not overwrite.
           shopt -s nullglob
           for f in fabric/build/libs/GraniteSkills-*.jar; do
-            base=$(basename "$f")
-            case "$base" in *-sources.jar) continue ;; esac
-            cp "$f" "dist/$base"
-          done
-          for f in granitelib-fabric/build/libs/granitelib-fabric-*.jar; do
             base=$(basename "$f")
             case "$base" in *-sources.jar) continue ;; esac
             cp "$f" "dist/$base"

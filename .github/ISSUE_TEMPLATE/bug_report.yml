@@ -45,7 +45,7 @@ body:
       options:
         - label: I am running the latest version of GraniteSkills
           required: true
-        - label: I am not using an unsupported server software (https://github.com/Discount152/FabricAuraSkills/tree/main/wiki/incompatibilities)
+        - label: I am not using an unsupported server software (https://github.com/Granite-Works/GraniteSkills/tree/main/wiki/incompatibilities)
           required: true
         - label: My version of Minecraft is supported by GraniteSkills
           required: true

@@ -209,7 +209,7 @@ Read this so you do not think the server is “broken”:
 - **Item modifiers / custom NBT items** from the full Paper item pipeline are **not** ported; do not expect every item lore line from a Paper server to behave identically.
 
 For a shorter admin checklist, see **`fabric/FABRIC_QUICKSTART.md`**. For deep config keys, the official wiki is still helpful for **YAML shape**, but always trust the files actually on **your** server:  
-https://github.com/Discount152/FabricAuraSkills/tree/main/wiki
+https://github.com/Granite-Works/GraniteSkills/tree/main/wiki
 
 ---
 

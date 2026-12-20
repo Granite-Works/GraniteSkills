@@ -82,7 +82,7 @@ if (project.properties.keys.containsAll(setOf("developerId", "developerUsername"
             pom {
                 name.set("GraniteSkills API Bukkit")
                 description.set("API for GraniteSkills, the ultra-versatile RPG skills plugin for Minecraft")
-                url.set("https://github.com/Discount152/FabricAuraSkills/tree/main/wiki")
+                url.set("https://github.com/Granite-Works/GraniteSkills")
                 inceptionYear.set("2020")
                 licenses {
                     license {
@@ -92,16 +92,15 @@ if (project.properties.keys.containsAll(setOf("developerId", "developerUsername"
                 }
                 developers {
                     developer {
-                        id.set(project.property("developerId").toString())
-                        name.set(project.property("developerUsername").toString())
-                        email.set(project.property("developerEmail").toString())
-                        url.set(project.property("developerUrl").toString())
+                        id.set("Granite-Works")
+                        name.set("Granite Works")
+                        url.set("https://github.com/Granite-Works")
                     }
                 }
                 scm {
-                    connection.set("scm:git:git://github.com/Discount152/FabricAuraSkills.git")
-                    developerConnection.set("scm:git:git://github.com/Discount152/FabricAuraSkills.git")
-                    url.set("https://github.com/Discount152/FabricAuraSkills/tree/master")
+                    connection.set("scm:git:git://github.com/Granite-Works/GraniteSkills.git")
+                    developerConnection.set("scm:git:git://github.com/Granite-Works/GraniteSkills.git")
+                    url.set("https://github.com/Granite-Works/GraniteSkills")
                 }
             }
 

@@ -7,7 +7,7 @@ description: Welcome to the GraniteSkills wiki!
 **Granite Skills** is a Minecraft plugin that adds [skills](skills/), [stats](stats/), [abilities](abilities.md), and other RPG-related features.
 It runs on Paper and, for dedicated servers, on Fabric for Minecraft 26.3. The plugin is fully configurable and customizable, enabling use on a wide range of server types from small SMPs to large, custom MMORPG networks.
 
-This wiki contains documentation on how to set up, configure, and use the plugin. Granite Skills is open-sourced on [GitHub](https://github.com/Discount152/FabricAuraSkills).
+This wiki contains documentation on how to set up, configure, and use Granite Skills. The project is maintained by Granite Works and open-sourced on [GitHub](https://github.com/Granite-Works/GraniteSkills).
 
 ## Overview
 

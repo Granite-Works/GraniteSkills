@@ -1,8 +1,10 @@
 # Local Fabric development and testing
 
-This guide is for **Granite Skills** in this repo (mod id `graniteskills`). It uses **Fabric Loom** built into the `:fabric` Gradle project so you can run a **local dedicated server** and a **local game client** without copying jars to a real host.
+This guide is for **Granite Skills** by **Granite Works** (mod id `graniteskills`). It uses **Fabric Loom** in the `:fabric` Gradle project so you can run a **local dedicated server** and a **local game client** without copying jars to a real host.
 
-**Open this folder as the Cursor / VS Code workspace root** (`FabricGraniteSkills`) so paths and tasks match.
+**Open this folder as the Cursor / VS Code workspace root** (`GraniteSkills`) so paths and tasks match.
+
+Repository: [https://github.com/Granite-Works/GraniteSkills](https://github.com/Granite-Works/GraniteSkills)
 
 ---
 
@@ -16,20 +18,28 @@ This guide is for **Granite Skills** in this repo (mod id `graniteskills`). It u
 | Fabric API | `0.166.2+26.3` |
 | Java | **25** (Gradle toolchain) |
 | Loom | `1.20.0-alpha.31` |
+| Companion mod | GraniteLib `0.2.0-alpha.23` from [Granite-Works/Granite-Library](https://github.com/Granite-Works/Granite-Library) |
 
-Use **`-PfabricOnly=true`** so Gradle only loads `api`, `common`, `granitelib-fabric`, and `fabric` (skips Bukkit and other subprojects). All commands below include it. The `granitelib` mod must be present at runtime; it is a compile dependency of `:fabric`, not a jar nested inside Granite Skills.
+Use **`-PfabricOnly=true`** so Gradle only loads `api`, `common`, and `fabric` (skips Bukkit and other subprojects). All commands below include it.
+
+GraniteLib is an **external** dependency. `-PfabricOnly=true` does not load an in-tree `granitelib-fabric` module. Resolve the packaged jar from one of:
+
+- `-PgranitelibJar=<path>` or `GRANITELIB_JAR`
+- `libs/granitelib-fabric-<granitelibVersion>.jar`
+- `.granitelib/granitelib-fabric/build/libs/` (CI checkout)
+- sibling checkout `../Granite-Library/granitelib-fabric/build/libs/`
+
+The `granitelib` mod must be present at runtime. It is a compile dependency of `:fabric`, not a jar nested inside Granite Skills.
 
 ---
 
-## One-time: Git submodule (Slate reference)
+## One-time: Git submodule (Bukkit Slate reference)
 
-The **Bukkit Slate** source is a submodule at **`vendor/Slate`**. If you cloned without `--recursive`, run once from the repo root:
+The **Bukkit Slate** source is a submodule at **`vendor/Slate`**. Fabric menus do **not** use Slate; they use GraniteLib. If you cloned without `--recursive` and need the Bukkit reference tree, run once from the repo root:
 
 ```bat
 git submodule update --init --recursive
 ```
-
-See **`fabric/MENU_AND_COMMANDS_PORT.md`** for the Fabric Slate port plan.
 
 ---
 
@@ -61,7 +71,7 @@ scripts\fabric-dev-server.bat
 
 **Option C — Cursor / VS Code:** `Terminal → Run Task…` → **Fabric: run local dedicated server**.
 
-The mod is on the runtime classpath automatically; you do **not** need to copy `GraniteSkills-*.jar` into `mods` for this workflow.
+The Skills mod is on the runtime classpath automatically. The GraniteLib jar still has to resolve for compile, and Loom must be able to load it for a full menu test.
 
 Stop the server: type `stop` in the server console, or close the terminal (not as clean).
 
@@ -141,9 +151,9 @@ All of this is **local** and listed in `.gitignore` as `fabric/run/` so worlds a
 | `fabric/run/logs/debug.log` | Extra debug log |
 | `fabric/run/server.properties` | Port, motd, `level-name`, etc. |
 | `fabric/run/eula.txt` | EULA flag |
-| `fabric/run/config/` | Mod and Fabric config files created at runtime |
+| `fabric/run/config/` | Mod and Fabric config files created at runtime, including `config/graniteskills/` |
 
-**Reset the test world:** stop the server, delete the `world` folder (or the folder named in `level-name`), then start `runServer` again. You can delete all of `fabric/run/` for a full reset (you will need to set `eula=true` again).
+**Reset the test world:** stop the server, delete the `world` folder (or the folder named in `level-name`), then start `runServer` again. You can delete all of `fabric/run/` for a full reset (you will need to set `eula=true` again). Do **not** reset production player profiles when testing a live server.
 
 ---
 
@@ -159,8 +169,8 @@ All of this is **local** and listed in `.gitignore` as `fabric/run/` so worlds a
 
 | Kind | Command | What it is good for |
 |------|---------|---------------------|
-| **`:fabric` unit tests** | `.\gradlew.bat -PfabricOnly=true :fabric:test` | Pure Java / API checks **without** starting Minecraft (example: `FabricModuleSanityTest`). |
-| **`:common` tests** | `.\gradlew.bat :common:test` (full multi-project) or include in CI | Config, parsing, shared logic. |
+| **`:fabric` unit tests** | `.\gradlew.bat -PfabricOnly=true :fabric:test` | Pure Java / API checks **without** starting Minecraft. |
+| **`:common` / `:api` tests** | `.\gradlew.bat -PfabricOnly=true :api:test :common:test` | Config, parsing, shared logic. |
 | **`runServer` / `runClient`** | Gradle tasks above | Mixins, registration, gameplay, permissions — **needs** a real game. |
 
 **GameTests** (structure tests in a generated world) are not set up here: they need extra Fabric Game Test API wiring and CI time. For this mod, **manual server + client** is the practical default.
@@ -169,12 +179,7 @@ All of this is **local** and listed in `.gitignore` as `fabric/run/` so worlds a
 
 ## Automated JiJ audit (release bundle)
 
-After the **`jar`** task, Gradle runs **`verifyFabricReleaseBundle`**: it opens **`GraniteSkills-*.jar`** and checks **`META-INF/jars/`** for:
-
-- **`api-*.jar`** and **`common-*.jar`** (must be embedded for one-jar installs)
-- **`configurate-core-4.1.2.jar`** and **`configurate-yaml-4.1.2.jar`**
-- **Polyglot** present
-- **No** `configurate-*-4.2*.jar` (avoids the server crash when another mod ships Configurate 4.1 core)
+After the **`jar`** task, Gradle runs **`verifyFabricReleaseBundle`**: it opens **`GraniteSkills-*.jar`** and checks **`META-INF/jars/`** for the embedded api/common jars and required libraries, and confirms GraniteLib is **not** nested.
 
 It runs automatically as part of **`:fabric:build`**. To run only the audit (still builds the jar first):
 
@@ -188,15 +193,15 @@ Cursor: **Tasks → Fabric: verify JiJ release bundle**.
 
 ## Integration test (modpack parity) on your PC
 
-`runServer` alone only loads **Fabric API + your dev mod**. To approximate **the same mod list as your Apex Hosting Minecraft Java Fabric server** (or any production Fabric server) and catch **classpath / mixin / ordering** issues early:
+`runServer` alone only loads **Fabric API + your dev mod**. To approximate **the same mod list as a production Fabric server** and catch **classpath / mixin / ordering** issues early:
 
 1. Stop any local `runServer`.
 2. Create **`fabric/run/mods/`** if it does not exist.
-3. Copy your production **`mods/*.jar`** into **`fabric/run/mods/`**, **except** do **not** put a second copy of **FabricGraniteSkills** there — Loom already puts **your workspace mod** on the classpath. Two copies can confuse debugging.
+3. Copy production **`mods/*.jar`** into **`fabric/run/mods/`**, **except** do **not** put a second copy of Granite Skills there — Loom already puts **your workspace mod** on the classpath. Two copies can confuse debugging. Keep GraniteLib present if it is not already supplied by the Loom classpath.
 4. Optional: use a **fresh world** — delete **`fabric/run/world`** (or your `level-name` folder) so a bad test does not reuse broken state.
 5. Run **`.\gradlew.bat -PfabricOnly=true :fabric:runServer`** and watch **`fabric/run/logs/latest.log`** for `Done` and any `ERROR` lines.
 
-**Manual smoke checklist** (5–10 minutes after boot): join with `runClient`, run **`/graniteskills`** (or tab-complete), gain XP in one skill, try **one** anvil operation, **one** brew takeout, **one** fish — enough to prove the main hooks still fire with the pack loaded.
+**Manual smoke checklist** (5–10 minutes after boot): join with `runClient`, run **`/skills`** or **`/graniteskills`**, gain XP in one skill, try **one** anvil operation, **one** brew takeout, **one** fish — enough to prove the main hooks still fire with the pack loaded.
 
 ---
 
@@ -207,6 +212,7 @@ Cursor: **Tasks → Fabric: verify JiJ release bundle**.
 | “You need to agree to the EULA” | Edit `fabric/run/eula.txt` → `eula=true`. |
 | Port already in use | Change `server-port` in `fabric/run/server.properties` or stop the other process using 25565. |
 | Client cannot connect | Confirm server shows **Done**; try `127.0.0.1:25565`; check firewall. |
+| Gradle cannot find GraniteLib | Build [Granite-Library](https://github.com/Granite-Works/Granite-Library), place the jar in `libs/`, use a sibling `../Granite-Library` checkout, or pass `-PgranitelibJar=<path>`. |
 | Gradle tries to configure Bukkit / fails on unrelated projects | Always use **`-PfabricOnly=true`** for Fabric-only work. |
 | Old mod code still running | Stop server completely; try `.\gradlew.bat -PfabricOnly=true :fabric:build` then `runServer` again. Only use **`clean`** if you truly need a wiped `fabric/build/` — any jars in `build/libs` are copied to **`fabric-mod-jar-history/*-preclean-*`** first. |
 | “run configuration null” in task list | Harmless Loom/Gradle label quirk; `runServer` / `runClient` still work. |

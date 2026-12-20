@@ -2,8 +2,8 @@ name: GraniteSkills
 version: ${projectVersion}
 main: dev.granite.graniteskills.bukkit.GraniteSkills
 description: The ultra-versatile RPG skills plugin
-author: Granite Skills
-website: https://github.com/Discount152/FabricAuraSkills
+author: Granite Works
+website: https://github.com/Granite-Works/GraniteSkills
 softdepend:
 - WorldGuard
 - PlaceholderAPI

@@ -26,7 +26,7 @@ Install both jars. GraniteLib is a separate Fabric mod, not nested inside Granit
 
 `GraniteSkills-2.3.179.jar` depends on `granitelib >=0.2.0-alpha.1`. It does not contain a GraniteLib jar. SnakeYAML 2.3 is nested inside both jars. Adventure 4.25.0, including MiniMessage, the Gson and JSON serializers, `option` 1.1.0, `examination-api` 1.3.0, and `examination-string` 1.3.0, is nested as `graniteskills-kyori-4.25.0.jar` with classes under `dev.granite.graniteskills.shaded.kyori`. Bukkit Slate (`dev.aurelium:slate:1.2.2`) and Polyglot (`dev.aurelium:polyglot:1.2.4`) stay third-party: GraniteLib does not load Bukkit menus or message files.
 
-Authors recorded in `fabric/src/main/resources/fabric.mod.json`: Archyx (original AuraSkills), Discount152 (Fabric port), Granite Skills.
+Authors recorded in `fabric/src/main/resources/fabric.mod.json`: Archyx (original AuraSkills), Granite Works.
 
 ## How the port was done
 

@@ -18,7 +18,7 @@ rootProject.name = "GraniteSkills"
 
 /**
 
- * When true, only `api`, `common`, `granitelib-fabric`, and `fabric` are included. Use for Fabric-only dev builds:
+ * When true, only `api`, `common`, and `fabric` are included. Use for Fabric-only dev builds:
 
  * `gradlew -PfabricOnly=true :fabric:compileJava`
 
@@ -38,10 +38,6 @@ if (fabricOnly) {
 
     include("common")
 
-    include("granitelib-fabric")
-
-    include("granitelib-consumer")
-
     include("fabric")
 
 } else {
@@ -54,10 +50,6 @@ if (fabricOnly) {
 
     include("api-bukkit")
 
-    include("granitelib-fabric")
-
-    include("granitelib-consumer")
-
     include("fabric")
 
 }
@@ -69,4 +61,3 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version ("1.0.0")
 
 }
-

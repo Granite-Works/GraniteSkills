@@ -11,6 +11,6 @@ GraniteSkills requires the following server environment to run, as of version `2
 * Minecraft 1.20 or newer (latest is always recommended)
 * Java 21 or newer
 
-You can view the most up-to-date list of supported Minecraft versions on [Modrinth](https://github.com/Discount152/FabricAuraSkills/version/latest?loader=paper).
+Fabric dedicated servers use **Minecraft 26.3**, **Java 25**, Fabric Loader **0.20.1**, Fabric API, and the companion [GraniteLib](https://github.com/Granite-Works/Granite-Library) mod. Release jars are on [GitHub](https://github.com/Granite-Works/GraniteSkills/releases).
 
 Additionally, ensure your server and other plugins aren't in the list of [incompatibilities](incompatibilities.md).

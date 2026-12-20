@@ -81,8 +81,8 @@ jreleaser {
     release {
         github {
             skipRelease = false
-            repoOwner = "Discount152"
-            name = "FabricAuraSkills"
+            repoOwner = "Granite-Works"
+            name = "GraniteSkills"
             tagName = gradleProject.property("projectVersion").toString()
             releaseName = gradleProject.property("projectVersion").toString()
             token = (gradleProject.findProperty("jreleaserGithubToken") ?: "").toString()
@@ -90,7 +90,7 @@ jreleaser {
             checksums = false
             signatures = false
             catalogs = false
-            branch = "master"
+            branch = "main"
 
             changelog {
                 enabled = true
@@ -102,7 +102,7 @@ jreleaser {
 
                 val releaseTitle = gradleProject.property("releaseTitle").toString()
                 val repoBaseUrl = gradleProject.property("repoBaseUrl").toString()
-                val changelogLink = "${repoBaseUrl}/blob/master/Changelog.md#${gradleProject.property("projectVersion").toString().replace(".", "")}"
+                val changelogLink = "${repoBaseUrl}/blob/main/Changelog.md#${gradleProject.property("projectVersion").toString().replace(".", "")}"
                 content = "${releaseTitle}\n\nSee the [changelog](${changelogLink}) for a full list of changes in this release."
             }
         }

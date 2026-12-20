@@ -4,7 +4,12 @@
   "version": "${version}",
   "name": "Granite Skills",
   "description": "Granite Skills — standalone dedicated-server skills for Minecraft 26.3. Mod id graniteskills. Requires the GraniteLib Fabric mod for menus. See fabric/FABRIC_QUICKSTART.md.",
-  "authors": ["Archyx (original AuraSkills)", "Discount152 (Fabric port)", "Granite Skills"],
+  "authors": ["Archyx (original AuraSkills)", "Granite Works"],
+  "contact": {
+    "homepage": "https://github.com/Granite-Works/GraniteSkills",
+    "sources": "https://github.com/Granite-Works/GraniteSkills",
+    "issues": "https://github.com/Granite-Works/GraniteSkills/issues"
+  },
   "license": "GPL-3.0",
   "environment": "*",
   "entrypoints": {

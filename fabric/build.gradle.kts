@@ -73,6 +73,33 @@ repositories {
     maven("https://jitpack.io")
 }
 
+val graniteLibVersion: String =
+    requireNotNull(rootProject.findProperty("granitelibVersion") as? String) {
+        "root gradle.properties must define granitelibVersion"
+    }
+
+fun resolveGraniteLibJar(): File {
+    val named = "granitelib-fabric-$graniteLibVersion.jar"
+    val override = (rootProject.findProperty("granitelibJar") as? String)
+        ?.takeIf { it.isNotBlank() }
+        ?: System.getenv("GRANITELIB_JAR")?.takeIf { it.isNotBlank() }
+    val candidates = mutableListOf<File>()
+    if (override != null) {
+        candidates += rootProject.file(override)
+    }
+    candidates += rootProject.file("libs/$named")
+    candidates += rootProject.file(".granitelib/granitelib-fabric/build/libs/$named")
+    candidates += rootProject.projectDir.parentFile.resolve("Granite-Library/granitelib-fabric/build/libs/$named")
+    val found = candidates.firstOrNull { it.isFile }
+    return found ?: error(
+        "Missing GraniteLib $graniteLibVersion jar. Build https://github.com/Granite-Works/Granite-Library " +
+            "and place $named in libs/, or pass -PgranitelibJar=<path>. Checked: " +
+            candidates.joinToString { it.absolutePath },
+    )
+}
+
+val graniteLibJarFile: File = resolveGraniteLibJar()
+
 dependencies {
     // 26.1+ is unobfuscated: Mojang names are in the game, so there is no mappings dependency.
     minecraft("com.mojang:minecraft:26.3")
@@ -84,9 +111,9 @@ dependencies {
 
     implementation(project(":api"))
     implementation(project(":common"))
-    // Slate Fabric port (skeleton). Unobfuscated Loom publishes the default variant, not namedElements.
-    // Standalone GraniteLib 26.3 menu library. Separate mod jar; not nested in Granite Skills.
-    implementation(project(":granitelib-fabric"))
+    // GraniteLib is a separate Fabric mod from https://github.com/Granite-Works/Granite-Library.
+    // Compile against the packaged jar. Do not nest it into the Granite Skills jar.
+    implementation(files(graniteLibJarFile))
 
     implementation("com.google.guava:guava:33.2.1-jre")
 
@@ -394,10 +421,10 @@ tasks.register("verifyFabricReleaseBundle") {
     group = "verification"
     description =
         "Audit META-INF/jars in the mod jar for required embedded libs and missing runtime classes."
-    dependsOn("relocateFabricKyori", ":granitelib-fabric:jar")
+    dependsOn("relocateFabricKyori")
     doLast {
         val jarFile = tasks.named<Jar>("jar").get().archiveFile.get().asFile
-        val graniteLibJar = project(":granitelib-fabric").tasks.named<Jar>("jar").get().archiveFile.get().asFile
+        val graniteLibJar = graniteLibJarFile
         require(jarFile.isFile) { "Remapped jar missing: $jarFile" }
         val nestedJars = ZipFile(jarFile).use { z ->
             z.entries().toList()

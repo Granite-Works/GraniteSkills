@@ -1,128 +1,79 @@
-<h1 style="text-align:center;">Granite Skills</h1>
+# Granite Skills
 
-<p style="text-align:center;">
-Standalone skills mod for Minecraft. Fabric dedicated servers use Minecraft 26.3. Mod id <code>graniteskills</code>.
-</p>
+**Granite Skills** is a skills, stats, and abilities mod for **Minecraft 26.3**, maintained by **[Granite Works](https://github.com/Granite-Works)**.
 
-[![GitHub Release](https://img.shields.io/github/v/release/Discount152/FabricAuraSkills?style=flat-square)](https://github.com/Discount152/FabricAuraSkills/releases/latest)
+The Fabric dedicated-server mod id is `graniteskills`. Java packages stay `dev.granite.graniteskills`. Menus require the companion **[GraniteLib](https://github.com/Granite-Works/Granite-Library)** mod.
 
-<p style="text-align: center;font-weight: bold;">
-  <a href="https://github.com/Discount152/FabricAuraSkills">Source</a>
-  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/Discount152/FabricAuraSkills/tree/main/wiki">Wiki</a>
-</p>
+- Source: [https://github.com/Granite-Works/GraniteSkills](https://github.com/Granite-Works/GraniteSkills)
+- Wiki: [https://github.com/Granite-Works/GraniteSkills/tree/main/wiki](https://github.com/Granite-Works/GraniteSkills/tree/main/wiki)
+- Releases: [https://github.com/Granite-Works/GraniteSkills/releases](https://github.com/Granite-Works/GraniteSkills/releases)
 
 ## About
 
-**Granite Skills** is a fork of [AuraSkills](https://github.com/Archy-X/AuraSkills) by Archyx
-(GPL-3.0). Shared game logic follows that upstream project; the Fabric dedicated-server port and
-GraniteLib menu layer are maintained here. Modified 2026.
-
-**Granite Skills** adds skills, stats, abilities, and other RPG-related features. The plugin is fully
-configurable and customizable, enabling usage on a wide range of server types.
+Granite Skills adds skills, stats, abilities, and other RPG features. It is configurable and intended for Fabric dedicated servers. Vanilla clients can join without installing the mod.
 
 Features include:
 
-- **Skills** - Gain skill XP to level skills through general Minecraft tasks, such as Farming or Mining.
-- **Stats** - Get player buffs like increased health and damage by leveling skills, which can be as independent
-  modifiers and on items.
-- **Abilities** - Skills have passive and active abilities that add gameplay mechanics, plus a full mana system.
-- **Menus** - Players can see everything related to skills in fully-configurable inventory GUIs.
-- **Rewards** - Customize rewards given for leveling skills, such as running commands or giving items.
-- **Loot** - Create custom loot tables for fishing, blocks, and mobs.
+- **Skills** — Gain skill XP by doing Minecraft tasks such as Farming or Mining.
+- **Stats** — Leveling skills grants buffs such as extra health or damage.
+- **Abilities** — Passive abilities and a mana system with activatable abilities.
+- **Menus** — Inventory GUIs for skills, stats, sources, abilities, and leaderboards, served through GraniteLib.
+- **Rewards** — Commands or items on level-up.
+- **Loot** — Custom loot tables for fishing, blocks, and mobs.
 
-See the [official website](https://github.com/Discount152/FabricAuraSkills) and [wiki](https://github.com/Discount152/FabricAuraSkills/tree/main/wiki) for a more
-complete list of features. The wiki also contains the list
-of [server requirements](https://github.com/Discount152/FabricAuraSkills/tree/main/wiki/server-requirements) to run the plugin.
+This project is a **GPL-3.0** fork of [AuraSkills](https://github.com/Archy-X/AuraSkills) by Archyx. Shared game logic follows that upstream project. Granite Works maintains the Fabric port. Modified 2026.
+
+## Requirements
+
+- Minecraft **26.3**
+- Fabric Loader **0.20.1** or newer
+- Fabric API **0.166.2+26.3**
+- Java **25**
+- **GraniteLib** `0.2.0-alpha.23` or newer, installed as a separate mod
+
+Config and player data live in `config/graniteskills/`.
 
 ## Building
 
-GraniteSkills uses Gradle for dependencies and building.
+Granite Skills compiles against a packaged GraniteLib jar from [Granite-Works/Granite-Library](https://github.com/Granite-Works/Granite-Library). Build that library first, then either place a sibling checkout at `../Granite-Library`, copy `granitelib-fabric-<granitelibVersion>.jar` into `libs/`, or pass `-PgranitelibJar=<path>`.
 
-#### Compiling from source
-
-First, clone the project (requires Git to be installed):
+Fabric-only build (Windows):
 
 ```
-git clone https://github.com/Discount152/FabricAuraSkills.git
-cd GraniteSkills/
+.\gradlew.bat -PfabricOnly=true :fabric:build
 ```
 
-Then build depending on your operating system:
-
-Linux / macOS
+Linux / macOS:
 
 ```
-./gradlew clean build
+./gradlew -PfabricOnly=true :fabric:build
 ```
 
-Windows
+The Fabric jar is written to `fabric/build/libs/GraniteSkills-<version>.jar`. Install that jar and the matching GraniteLib jar in the server `mods/` folder.
+
+A full multi-project build, including the Paper/Bukkit modules, is:
 
 ```
 .\gradlew.bat clean build
 ```
 
-The output jar can be found in the `build/libs` directory.
-
 ## API
 
-GraniteSkills has an extensive developer API.
-
-Read the full API documentation on the [wiki](https://github.com/Discount152/FabricAuraSkills/tree/main/wiki/api), or view
-the [Javadocs](https://github.com/Discount152/FabricAuraSkills).
-
-Release versions are published to the Maven central repository. Snapshot versions require adding the Sonatype OSS
-repository.
-
-### Maven
+The developer API lives in the `api` module. Bukkit-specific API types live in `api-bukkit`.
 
 ```xml
-
-<repository>
-    <id>maven-central-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-</repository>
-```
-
-```xml
-
 <dependency>
     <groupId>dev.granite</groupId>
-    <artifactId>graniteskills-api-bukkit</artifactId>
-    <version>2.3.5</version>
+    <artifactId>graniteskills-api</artifactId>
+    <version>2.3.276</version>
     <scope>provided</scope>
 </dependency>
 ```
 
-### Gradle
+## License and credit
 
-**Groovy DSL:**
-
-```gradle
-repositories {
-    mavenCentral()
-    maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
-}
-
-dependencies {
-    compileOnly 'dev.granite:graniteskills-api-bukkit:2.3.5'
-}
-```
-
-**Kotlin DSL:**
-
-```Gradle Kotlin DSL
-repositories { 
-    mavenCentral()
-    maven("https://central.sonatype.com/repository/maven-snapshots/")
-}
-
-dependencies { 
-    compileOnly("dev.granite:graniteskills-api-bukkit:2.3.5")
-}
-```
+Granite Skills is licensed under the [GNU GPL v3](LICENSE.md). Original AuraSkills copyright and authorship remain with Archyx / AuraSkills. See `LICENSE.md` and the historical changelogs for upstream notices.
 
 ## Contributing
 
-We welcome contributions from the community. Please read the [contributing guide](CONTRIBUTING.md) for instructions
-on setting up a development environment and important guidelines you should know before submitting a pull request.
+Please read the [contributing guide](CONTRIBUTING.md) before opening a pull request.

@@ -8,7 +8,7 @@ The GraniteSkills API allows developers to interact with the plugin, integrate w
 
 The API consists of just the `api` and `api-bukkit` sub-modules. This allows API methods to be stable across versions and prevents the use of unstable internal methods.
 
-Javadocs are available [here](https://github.com/Discount152/FabricAuraSkills).
+Javadocs are available [here](https://github.com/Granite-Works/GraniteSkills).
 
 ## Getting Started
 

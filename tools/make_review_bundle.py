@@ -11,10 +11,12 @@ import sys
 import zipfile
 from pathlib import Path
 
+from granitelib_paths import granitelib_build_dir, granitelib_jar
+
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = Path(r"F:\gs-lifecycle-server")
 OUT_PARENT = ROOT.parent / "fabric"
-MODULES = ("api", "common", "granitelib-fabric", "fabric")
+MODULES = ("api", "common", "fabric")
 SERVER_SCRIPTS = ("scripts/compile-probe.ps1", "scripts/run-probe.ps1", "scripts/run-matrix.ps1",
                   "scripts/run-lifecycle.ps1", "scripts/mysql-fail-hash.ps1", "scripts/check-review-v2.py",
                   "run_lifecycle.py")
@@ -44,16 +46,27 @@ def main() -> None:
     jars.mkdir()
     for name in (f"GraniteSkills-{version}.jar", f"GraniteSkills-{version}-sources.jar"):
         shutil.copy2(ROOT / "fabric" / "build" / "libs" / name, jars)
-    for name in (f"granitelib-fabric-{lib_version}.jar", f"granitelib-fabric-{lib_version}-sources.jar"):
-        shutil.copy2(ROOT / "granitelib-fabric" / "build" / "libs" / name, jars)
+    shutil.copy2(granitelib_jar(ROOT, lib_version), jars)
+    shutil.copy2(granitelib_jar(ROOT, lib_version, sources=True), jars)
 
     subprocess.run([sys.executable, str(ROOT / "tools" / "make_source_archive.py"), str(bundle / "provenance"),
                     version], check=True)
 
     for module in MODULES:
         build = ROOT / module / "build"
-        copytree(build / "test-results" / "test", bundle / "test-reports" / module / "test-results")
-        copytree(build / "reports" / "tests" / "test", bundle / "test-reports" / module / "html")
+        tr = build / "test-results" / "test"
+        rep = build / "reports" / "tests" / "test"
+        if tr.is_dir():
+            copytree(tr, bundle / "test-reports" / module / "test-results")
+        if rep.is_dir():
+            copytree(rep, bundle / "test-reports" / module / "html")
+    lib_build = granitelib_build_dir(ROOT)
+    lib_tr = lib_build / "test-results" / "test"
+    lib_rep = lib_build / "reports" / "tests" / "test"
+    if lib_tr.is_dir():
+        copytree(lib_tr, bundle / "test-reports" / "granitelib-fabric" / "test-results")
+    if lib_rep.is_dir():
+        copytree(lib_rep, bundle / "test-reports" / "granitelib-fabric" / "html")
 
     evidence = SERVER / "evidence"
     copytree(evidence / f"GraniteSkills-{version}", bundle / "evidence" / f"GraniteSkills-{version}")
@@ -80,18 +93,33 @@ def main() -> None:
     shutil.copy2(ROOT / "fabric" / "FULL_COMPLETION_LEDGER.md", state)
     shutil.copytree(ROOT / "docs" / "solutions", bundle / "docs" / "solutions")
 
+    (bundle / "EVIDENCE_LABELS.md").write_text(f"""# Evidence labels
+
+| Artifact | Scope |
+|----------|-------|
+| `evidence/GraniteSkills-{version}/matrix-summary.csv` | **Current pair ({version})**: full disposable-server matrix re-run; every probe row in this CSV was executed against the jars named in each probe folder's `runtime.txt` (GraniteSkills + GraniteLib SHA-256). |
+| `evidence/GraniteSkills-2.3.247/` | **Historical only** — earlier matrix archive; not the authority for {version} rows. |
+| `evidence/matrix-247-rerun-console.txt` | **Historical (2.3.247)** console log only. |
+| `evidence/GraniteSkills-{version}/mysql-*` | **Current pair** MySQL 8.4.13 on `127.0.0.1:3307` (disposable `deps/mysql84-data`). Suite seeds restart; run `mysql-suite` before `mysql-restart`. |
+| `evidence/GraniteSkills-{version}/lib-consumer/` | **Current pair** `IndependentMenuConsumerTest` against packaged `granitelib-fabric-{lib_version}.jar`. |
+
+**Pending manual:** AC-CLIENT-EXTERNAL-OVERLAY (live overlay readability), AC-PACK-PRODUCTION. Bedrock/Geyser/Floodgate deferred from this release scope — see REPRODUCE.md.
+""", encoding="utf-8")
+
     (bundle / "REPRODUCE.md").write_text(f"""# Reproduce GraniteSkills {version} + GraniteLib {lib_version}
 
 ## Build from the bundled source
 1. Unzip `provenance/GraniteSkills-{version}-buildable-source.zip` (or check out the commit in
    `provenance/BASE_COMMIT.txt` and apply `tracked-changes.patch` plus the files in `untracked-files.txt`).
-2. Java 25: `gradlew -PfabricOnly=true :fabric:build :granitelib-fabric:jar -x test --no-daemon`
-3. Compare `fabric/build/libs/GraniteSkills-{version}*.jar` and
-   `granitelib-fabric/build/libs/granitelib-fabric-{lib_version}.jar` with `HASHES.txt` (`jars/`).
+2. Java 25: build GraniteLib from https://github.com/Granite-Works/Granite-Library
+   (`gradlew build`), then `gradlew -PfabricOnly=true :fabric:build -x test --no-daemon`
+   with `-PgranitelibJar` pointing at `granitelib-fabric-{lib_version}.jar`.
+3. Compare `fabric/build/libs/GraniteSkills-{version}*.jar` and the GraniteLib jar
+   with `HASHES.txt` (`jars/`).
 
 ## Unit tests
-`gradlew :api:test :common:test :granitelib-fabric:test :fabric:test` (reports in `test-reports/`).
-The aggregate `gradlew test` hits a Gradle implicit-dependency error in `granitelib-consumer`; run per module.
+`gradlew :api:test :common:test :fabric:test` (reports in `test-reports/`).
+GraniteLib unit tests and `granitelib-consumer` run in the Granite-Library repository.
 
 ## Disposable-server probes
 Server: Fabric 26.3, loader 0.20.1, Fabric API 0.166.2+26.3, at `F:\\gs-lifecycle-server`; mods = the two jars in
@@ -104,7 +132,7 @@ Server: Fabric 26.3, loader 0.20.1, Fabric API 0.166.2+26.3, at `F:\\gs-lifecycl
 - Acceptance update: `python tools/upd_acceptance_matrix.py {version}`.
 
 ## Not covered here (manual testing)
-AC-CLIENT-JAVA, AC-CLIENT-BEDROCK, AC-LIFECYCLE-GEYSER, AC-PACK-PRODUCTION.
+AC-CLIENT-EXTERNAL-OVERLAY, AC-PACK-PRODUCTION (Bedrock/Geyser/Floodgate deferred).
 """, encoding="utf-8")
 
     lines = [f"{sha(p)}  {p.relative_to(bundle).as_posix()}" for p in sorted(bundle.rglob("*")) if p.is_file()]

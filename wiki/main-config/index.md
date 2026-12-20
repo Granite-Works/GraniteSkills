@@ -8,7 +8,7 @@ The `config.yml` is the main plugin configuration file found in the `plugins/Gra
 
 Options for each [skill](../skills/) and stat were formerly here, but have been moved to their own `skills.yml` and `stats.yml` files.
 
-If an option you see in the config is missing, this page may not have been updated yet or the option may have been removed. You can find any config additions and changes in the full plugin [changelog](https://github.com/Discount152/FabricAuraSkills/blob/master/Changelog.txt).
+If an option you see in the config is missing, this page may not have been updated yet or the option may have been removed. You can find any config additions and changes in the full plugin [changelog](https://github.com/Granite-Works/GraniteSkills/blob/main/Changelog.md).
 
 Last Updated Version: `2.3.6`
 
