@@ -85,8 +85,8 @@ public class ManaAbilitySupplier extends OptionSupplier<ManaAbility> implements 
 
     @Override
     public double getCooldown(ManaAbility manaAbility, int level) {
-        double cooldown = getBaseCooldown(manaAbility) + (getCooldownPerLevel(manaAbility) * (level - 1));
-        return cooldown > 0 ? cooldown : 0;
+        return ManaReuseCooldown.effectiveSeconds(
+                getBaseCooldown(manaAbility), getCooldownPerLevel(manaAbility), level);
     }
 
     @Override

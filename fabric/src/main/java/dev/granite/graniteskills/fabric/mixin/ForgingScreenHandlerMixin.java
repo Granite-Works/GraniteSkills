@@ -1,8 +1,8 @@
 package dev.granite.graniteskills.fabric.mixin;
 
 import dev.granite.graniteskills.fabric.FabricAnvilXpHandler;
-import dev.granite.graniteskills.fabric.trait.FabricAnvilDiscount;
 import dev.granite.graniteskills.fabric.ability.FabricForgingAbilities;
+import dev.granite.graniteskills.fabric.trait.FabricAnvilDiscount;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;

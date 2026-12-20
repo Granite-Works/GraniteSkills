@@ -29,7 +29,8 @@ public enum MessageUpdates implements MessageUpdate {
     COMMANDS_VERSION(37, "commands.version", "Key commands.version has been converted to a mapping. " +
             "The message has been reset and moved to commands.version.version"),
     COMMANDS_ARMOR_MODIFIER_ADD_ADDED(38, "commands.armor.modifier.add.added", "Key commands.armor.modifier.add.added was reset because the {operation} placeholder was added."),
-    COMMANDS_ITEM_MODIFIER_ADD_ADDED(38, "commands.item.modifier.add.added", "Key commands.item.modifier.add.added was reset because the {operation} placeholder was added.");
+    COMMANDS_ITEM_MODIFIER_ADD_ADDED(38, "commands.item.modifier.add.added", "Key commands.item.modifier.add.added was reset because the {operation} placeholder was added."),
+    ABILITIES_SORCERER(39, "abilities.sorcerer", "Added Sorcery multiplier ability name/description for clean installs and upgraded message files.");
 
     private final int version;
     private final String path;

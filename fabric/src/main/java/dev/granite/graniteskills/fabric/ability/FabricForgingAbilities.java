@@ -129,7 +129,6 @@ public final class FabricForgingAbilities extends FabricAbilityImpl {
 
     private record EnchantEntry(String name, int level) {}
 
-
     public static void onSkillXp(FabricGraniteSkills plugin, User user, double amount) {
         if (amount <= 0) {
             return;

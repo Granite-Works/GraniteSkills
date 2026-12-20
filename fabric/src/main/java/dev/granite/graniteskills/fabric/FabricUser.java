@@ -31,16 +31,38 @@ public final class FabricUser extends User {
         return fabricEquipment;
     }
 
+    /**
+     * Live in-world player for UI, messages, and traits. Prefers {@code PlayerList}; heals a stale
+     * bound entity after respawn / reconnect / async profile load. Never returns a detached entity.
+     */
     public static @Nullable ServerPlayer getPlayer(User user) {
         if (user instanceof FabricUser fu) {
-            return fu.player;
+            return fu.currentPlayer();
         }
         return null;
+    }
+
+    /** Cached bind only (diagnostics). Prefer {@link #getPlayer(User)}. */
+    public @Nullable ServerPlayer boundPlayerRaw() {
+        return player;
     }
 
     /** Points traits, messages, and permission checks at the player who is actually in the world. */
     public void rebind(@Nullable ServerPlayer current) {
         this.player = current;
+    }
+
+    private @Nullable ServerPlayer currentPlayer() {
+        ServerPlayer listed = null;
+        if (plugin.getServer() != null) {
+            listed = plugin.getServer().getPlayerList().getPlayer(uuid);
+        }
+        ServerPlayer resolved = FabricBoundPlayerResolve.forUi(listed, player);
+        // Heal when PlayerList has the live entity and the cache still points at a replaced one.
+        if (listed != null && player != listed) {
+            player = listed;
+        }
+        return resolved;
     }
 
     /**
@@ -70,7 +92,7 @@ public final class FabricUser extends User {
 
     @Override
     public void sendMessage(String message) {
-        if (player == null || message == null || message.isEmpty()) {
+        if (message == null || message.isEmpty() || currentPlayer() == null) {
             return;
         }
         sendMessage(plugin.getMessageProvider().stringToComponent(message));
@@ -78,11 +100,12 @@ public final class FabricUser extends User {
 
     @Override
     public void sendMessage(Component component) {
-        if (player == null || component == null) {
+        ServerPlayer online = currentPlayer();
+        if (online == null || component == null) {
             return;
         }
-        player.sendSystemMessage(dev.granite.graniteskills.fabric.text.FabricTextAdapter.toNativeText(
-                component, player.level().getServer()));
+        online.sendSystemMessage(dev.granite.graniteskills.fabric.text.FabricTextAdapter.toNativeText(
+                component, online.level().getServer()));
     }
 
     @Override
@@ -116,10 +139,11 @@ public final class FabricUser extends User {
 
     @Override
     public String getWorld() {
-        if (player == null) {
+        ServerPlayer online = currentPlayer();
+        if (online == null) {
             return "world";
         }
-        return worldNameCompat(player);
+        return worldNameCompat(online);
     }
 
     @Override
@@ -149,9 +173,6 @@ public final class FabricUser extends User {
     }
 
     private @Nullable ServerPlayer resolvePlayer() {
-        if (player != null) {
-            return player;
-        }
-        return plugin.getServer().getPlayerList().getPlayer(uuid);
+        return currentPlayer();
     }
 }

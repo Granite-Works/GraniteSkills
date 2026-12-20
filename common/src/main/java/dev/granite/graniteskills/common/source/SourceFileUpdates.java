@@ -15,6 +15,10 @@ public class SourceFileUpdates {
 
     public SourceFileUpdates() {
         define(Skills.FORAGING, 1, this::replaceTrunkAndLeafWithMaxBlocks);
+        define(Skills.FORGING, 1, this::dropLegacyAnvilCombineSources);
+        define(Skills.ENCHANTING, 1, this::dropLegacyAnvilCombineSources);
+        define(Skills.ENCHANTING, 2, this::removeEnchantingGrindstoneSources);
+        define(Skills.FORGING, 2, this::dropLegacyAnvilCombineSources);
     }
 
     public Map<Skill, Map<Integer, ConfigUpdate>> getFileUpdates() {
@@ -23,6 +27,21 @@ public class SourceFileUpdates {
 
     private void define(Skill skill, int fileVersion, ConfigUpdate update) {
         fileUpdates.computeIfAbsent(skill, k -> new ConcurrentHashMap<>()).put(fileVersion, update);
+    }
+
+    private void removeEnchantingGrindstoneSources(ConfigurationNode embedded, ConfigurationNode user) {
+        for (String key : new String[]{"grindstone_per_level", "grindstone", "grindstone_levels", "grindstone_level"}) {
+            user.node("sources").removeChild(key);
+        }
+    }
+
+    private void dropLegacyAnvilCombineSources(ConfigurationNode embedded, ConfigurationNode user) {
+        for (String legacy : SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.keySet()) {
+            String canonical = SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.get(legacy);
+            if (!user.node("sources", canonical).empty()) {
+                user.node("sources").removeChild(legacy);
+            }
+        }
     }
 
     private void replaceTrunkAndLeafWithMaxBlocks(ConfigurationNode embedded, ConfigurationNode user) throws SerializationException {

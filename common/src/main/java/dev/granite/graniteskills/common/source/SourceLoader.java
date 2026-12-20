@@ -118,6 +118,10 @@ public class SourceLoader {
             List<XpSource> deserializedSources = new ArrayList<>();
             for (Map.Entry<String, ConfigurationNode> entry : sources.entrySet()) {
                 String sourceName = entry.getKey();
+                if (SourceLegacyAnvilIds.isSupersededLegacy(sourceName, sources.keySet())) {
+                    diagnostics.reject(sourceName, "superseded by " + SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.get(sourceName));
+                    continue;
+                }
                 ConfigurationNode sourceNode = entry.getValue();
 
                 NamespacedId id = NamespacedId.of(NamespacedId.GRANITESKILLS, sourceName);

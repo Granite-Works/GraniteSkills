@@ -294,16 +294,33 @@ public final class FabricAbilitiesMenuGui {
             if (t.isEmpty()) {
                 continue;
             }
-            for (String chunk : FabricMenuLoreFormatting.wordWrapPlain(t, wrapWidth)) {
-                if (out.size() >= maxLines) {
-                    out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
-                    return out;
+            if (t.contains("<") && t.contains(">")) {
+                int remaining = maxLines - out.size();
+                for (net.minecraft.network.chat.Component line :
+                        FabricMenuLoreComponentWrap.wrapToNativeLines(plugin, t, wrapWidth, remaining, 8000)) {
+                    if (out.size() >= maxLines) {
+                        out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
+                        return out;
+                    }
+                    out.add(line);
+                    safety++;
+                    if (safety > 40) {
+                        out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
+                        return out;
+                    }
                 }
-                out.add(FabricMenuLoreFormatting.formatMenuLine(plugin, chunk));
-                safety++;
-                if (safety > 40) {
-                    out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
-                    return out;
+            } else {
+                for (String chunk : FabricMenuLoreFormatting.wordWrapPlain(t, wrapWidth)) {
+                    if (out.size() >= maxLines) {
+                        out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
+                        return out;
+                    }
+                    out.add(FabricMenuLoreFormatting.formatMenuLine(plugin, chunk));
+                    safety++;
+                    if (safety > 40) {
+                        out.add(FabricGraniteText.key("graniteskills.granite.menu.abilities_lore_truncated"));
+                        return out;
+                    }
                 }
             }
         }

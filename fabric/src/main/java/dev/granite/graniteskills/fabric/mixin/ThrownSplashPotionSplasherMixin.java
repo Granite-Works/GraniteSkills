@@ -26,11 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ThrownSplashPotionSplasherMixin {
 
     @Unique
-    private Float graniteskills$previousDurationScale;
+    private Float graniteskillsPreviousDurationScale;
 
     @Inject(method = "onHitAsPotion", at = @At("HEAD"))
     private void graniteskills$splasherScaleHead(ServerLevel level, ItemStack stack, HitResult hitResult, CallbackInfo ci) {
-        graniteskills$previousDurationScale = null;
+        graniteskillsPreviousDurationScale = null;
         ThrownSplashPotion self = (ThrownSplashPotion) (Object) this;
         Entity owner = self.getOwner();
         if (!(owner instanceof ServerPlayer shooter)) {
@@ -46,17 +46,17 @@ public abstract class ThrownSplashPotionSplasherMixin {
             return;
         }
         float previous = stack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0f);
-        graniteskills$previousDurationScale = previous;
+        graniteskillsPreviousDurationScale = previous;
         stack.set(DataComponents.POTION_DURATION_SCALE, (float) (previous * multiplier));
     }
 
     @Inject(method = "onHitAsPotion", at = @At("RETURN"))
     private void graniteskills$splasherScaleReturn(ServerLevel level, ItemStack stack, HitResult hitResult, CallbackInfo ci) {
-        if (graniteskills$previousDurationScale == null) {
+        if (graniteskillsPreviousDurationScale == null) {
             return;
         }
-        stack.set(DataComponents.POTION_DURATION_SCALE, graniteskills$previousDurationScale);
-        graniteskills$previousDurationScale = null;
+        stack.set(DataComponents.POTION_DURATION_SCALE, graniteskillsPreviousDurationScale);
+        graniteskillsPreviousDurationScale = null;
     }
 
     @Unique

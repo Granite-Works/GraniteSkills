@@ -5,6 +5,7 @@ import dev.granite.graniteskills.api.source.type.BlockXpSource;
 import dev.granite.graniteskills.api.source.type.DamageXpSource;
 import dev.granite.graniteskills.api.source.type.EntityXpSource;
 import dev.granite.graniteskills.common.message.MessageKey;
+import dev.granite.graniteskills.common.source.SourceLegacyAnvilIds;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,30 @@ public final class FabricXpSourceMenuDisplay {
         if (source instanceof BlockXpSource bx) {
             if (bx.getBlocks() != null && bx.getBlocks().length > 0) {
                 return blockLabel(bx.getBlock());
+            }
+        }
+        if (source.getType() == dev.granite.graniteskills.common.source.SourceTypes.ANVIL
+                || source.getType() == dev.granite.graniteskills.common.source.SourceTypes.GRINDSTONE) {
+            String path =
+                    "sources."
+                            + source.getType().toString().toLowerCase(Locale.ROOT)
+                            + "."
+                            + source.getId().getKey().toLowerCase(Locale.ROOT);
+            String m = plugin.getMsg(MessageKey.of(path), locale);
+            if (!m.equals(path)) {
+                return m;
+            }
+            String canonical = SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.get(source.getId().getKey());
+            if (canonical != null) {
+                String aliasPath =
+                        "sources."
+                                + source.getType().toString().toLowerCase(Locale.ROOT)
+                                + "."
+                                + canonical;
+                m = plugin.getMsg(MessageKey.of(aliasPath), locale);
+                if (!m.equals(aliasPath)) {
+                    return m;
+                }
             }
         }
         if (source instanceof DamageXpSource && source.getType() != null) {

@@ -39,6 +39,14 @@ public class Source implements XpSource {
         }
         String messagePath = "sources." + sourceType.toString().toLowerCase(Locale.ROOT) + "." + getId().getKey().toLowerCase(Locale.ROOT);
         String msg = plugin.getMsg(MessageKey.of(messagePath), locale);
+        if (msg.equals(messagePath) && SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.containsKey(getId().getKey())) {
+            String canonicalKey = SourceLegacyAnvilIds.LEGACY_TO_CANONICAL.get(getId().getKey());
+            String aliasPath = "sources." + sourceType.toString().toLowerCase(Locale.ROOT) + "." + canonicalKey;
+            String alias = plugin.getMsg(MessageKey.of(aliasPath), locale);
+            if (!alias.equals(aliasPath)) {
+                return alias;
+            }
+        }
         if (msg.equals(messagePath)) {
             // Try to use defined display name
             if (values.getDisplayName() != null) {

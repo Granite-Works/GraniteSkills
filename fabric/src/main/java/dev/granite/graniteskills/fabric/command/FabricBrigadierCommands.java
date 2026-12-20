@@ -54,6 +54,8 @@ public final class FabricBrigadierCommands {
         // /xpdiag is not a vanilla command; register it top-level too so admins do not have to
         // remember the /graniteskills prefix (Sprint 146).
         dispatcher.register(FabricXpDiagnosticsCommands.xpDiagRoot());
+        dispatcher.register(FabricRespawnDiagnosticCommands.respawnDiagRoot());
+        dispatcher.register(FabricPlayerSessionDiagCommands.gsDiagRoot());
         dispatcher.register(FabricClaimItemsCommands.claimItemsLiteral());
         dispatcher.register(FabricSourcesCommands.sourcesLiteral());
         dispatcher.register(FabricResetHealthCommands.resetHealthLiteral());

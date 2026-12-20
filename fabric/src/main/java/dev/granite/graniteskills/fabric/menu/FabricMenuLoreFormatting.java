@@ -28,8 +28,7 @@ public final class FabricMenuLoreFormatting {
             return out;
         }
         if (input.contains("<") && input.contains(">")) {
-            out.add(input);
-            return out;
+            return wordWrapMiniMessage(input, maxLen);
         }
         String[] words = input.split("\\s+");
         StringBuilder line = new StringBuilder();
@@ -62,6 +61,101 @@ public final class FabricMenuLoreFormatting {
         return out;
     }
 
+    /**
+     * Wraps text that may contain MiniMessage tags. Visible width ignores {@code <tag>} segments; tags stay attached
+     * to the words they prefix when a line breaks.
+     */
+    static List<String> wordWrapMiniMessage(String input, int maxLen) {
+        List<String> out = new ArrayList<>();
+        if (input == null || input.isEmpty() || maxLen < 1) {
+            return out;
+        }
+        int i = 0;
+        StringBuilder line = new StringBuilder();
+        int visible = 0;
+        while (i < input.length()) {
+            if (input.charAt(i) == '<') {
+                int close = input.indexOf('>', i);
+                if (close > i) {
+                    line.append(input, i, close + 1);
+                    i = close + 1;
+                    continue;
+                }
+            }
+            while (i < input.length() && Character.isWhitespace(input.charAt(i))) {
+                i++;
+            }
+            if (i >= input.length()) {
+                break;
+            }
+            int wordStart = i;
+            if (input.charAt(i) == '<') {
+                int close = input.indexOf('>', i);
+                if (close > i) {
+                    i = close + 1;
+                }
+            }
+            while (i < input.length()) {
+                if (input.charAt(i) == '<') {
+                    int close = input.indexOf('>', i);
+                    if (close > i) {
+                        i = close + 1;
+                        continue;
+                    }
+                }
+                if (Character.isWhitespace(input.charAt(i))) {
+                    break;
+                }
+                i++;
+            }
+            String word = input.substring(wordStart, i);
+            int wordVisible = visibleLengthIgnoringMiniMessageTags(word);
+            if (wordVisible > maxLen) {
+                if (!line.isEmpty()) {
+                    out.add(line.toString());
+                    line = new StringBuilder();
+                    visible = 0;
+                }
+                out.add(word);
+                continue;
+            }
+            int extra = line.isEmpty() ? wordVisible : 1 + wordVisible;
+            if (visible + extra > maxLen) {
+                out.add(line.toString());
+                line = new StringBuilder(word);
+                visible = wordVisible;
+            } else {
+                if (!line.isEmpty()) {
+                    line.append(' ');
+                    visible++;
+                }
+                line.append(word);
+                visible += wordVisible;
+            }
+        }
+        if (!line.isEmpty()) {
+            out.add(line.toString());
+        }
+        return out;
+    }
+
+    private static int visibleLengthIgnoringMiniMessageTags(String text) {
+        int len = 0;
+        int i = 0;
+        while (i < text.length()) {
+            if (text.charAt(i) == '<') {
+                int close = text.indexOf('>', i);
+                if (close > i) {
+                    i = close + 1;
+                    continue;
+                }
+            }
+            len++;
+            i++;
+        }
+        return len;
+    }
+
     public static Component formatMenuLine(FabricGraniteSkills plugin, String rawLine) {
         if (rawLine == null || rawLine.isEmpty()) {
             return Component.empty();
@@ -92,6 +186,10 @@ public final class FabricMenuLoreFormatting {
         String work = multilineInput;
         if (capSoft > 0 && work.length() > capSoft) {
             work = work.substring(0, capSoft) + "\u2026";
+        }
+        if (multilineInput.contains("<") && multilineInput.contains(">")) {
+            lore.addAll(FabricMenuLoreComponentWrap.wrapToNativeLines(plugin, work, maxCharsPerLine, maxLines, -1));
+            return;
         }
         String[] paragraphs = work.split("\n");
         for (String para : paragraphs) {

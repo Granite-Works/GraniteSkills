@@ -9,7 +9,9 @@ import dev.granite.graniteskills.common.message.type.AbilityMessage;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.common.util.text.TextUtil;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricPlayerEntityRefs;
 import dev.granite.graniteskills.fabric.FabricPlayerLifecycle;
+import dev.granite.graniteskills.fabric.FabricRespawnDiagnostics;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -82,6 +84,7 @@ public final class FabricHealingAbilities extends FabricAbilityImpl {
     }
 
     private void revival(ServerPlayer player) {
+        FabricRespawnDiagnostics.line(player, "revival_enter", "health", player.getHealth());
         FabricPlayerLifecycle.rebindRespawned(plugin, player);
         var ability = Abilities.REVIVAL;
         if (isDisabled(ability) || failsChecks(player, ability)) {
@@ -98,7 +101,17 @@ public final class FabricHealingAbilities extends FabricAbilityImpl {
                     "{value}", NumberUtil.format1(healthBonus),
                     "{value_2}", NumberUtil.format1(regenerationBonus)));
         }
-        plugin.getScheduler().scheduleSync(() -> clearRevival(player), 30, TimeUnit.SECONDS);
+        java.util.UUID id = player.getUUID();
+        plugin.getScheduler()
+                .scheduleSync(
+                        () -> {
+                            ServerPlayer live = FabricPlayerEntityRefs.livePlayer(plugin, id);
+                            if (live != null) {
+                                clearRevival(live);
+                            }
+                        },
+                        30,
+                        TimeUnit.SECONDS);
     }
 
     private void clearRevival(ServerPlayer player) {

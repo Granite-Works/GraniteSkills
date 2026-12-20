@@ -21,8 +21,10 @@ public final class FabricPlayerDeathReset {
             }
             User user = plugin.getUserManager().getUser(player.getUUID());
             if (user == null) {
+                FabricRespawnDiagnostics.line(player, "death_reset_skip", "reason", "no_user");
                 return;
             }
+            FabricRespawnDiagnostics.line(player, "death_reset_apply", "resetSkills", plugin.configBoolean(Option.ON_DEATH_RESET_SKILLS));
             for (Skill skill : plugin.getSkillRegistry().getValues()) {
                 if (plugin.configBoolean(Option.ON_DEATH_RESET_SKILLS)) {
                     user.resetSkill(skill);

@@ -118,7 +118,18 @@ public final class FabricStatisticXpHandler {
     }
 
     private static Stat<?> customStat(String vanillaPath) {
-        Identifier id = Identifier.withDefaultNamespace(vanillaPath.toLowerCase(Locale.ROOT));
+        String path = vanillaPath.toLowerCase(Locale.ROOT);
+        Identifier id = switch (path) {
+            case "walk_one_cm" -> Stats.WALK_ONE_CM;
+            case "sprint_one_cm" -> Stats.SPRINT_ONE_CM;
+            case "swim_one_cm" -> Stats.SWIM_ONE_CM;
+            case "fly_one_cm" -> Stats.FLY_ONE_CM;
+            case "fall_one_cm" -> Stats.FALL_ONE_CM;
+            case "climb_one_cm" -> Stats.CLIMB_ONE_CM;
+            case "crouch_one_cm" -> Stats.CROUCH_ONE_CM;
+            case "aviate_one_cm" -> Stats.AVIATE_ONE_CM;
+            default -> Identifier.withDefaultNamespace(path);
+        };
         if (!Stats.CUSTOM.contains(id)) {
             return null;
         }

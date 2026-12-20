@@ -163,9 +163,17 @@ public class SkillManager {
 
     @Nullable
     public <T extends XpSource> SkillSource<T> getSingleSourceOfType(Class<T> typeClass) {
-        var sources = plugin.getSkillManager().getSourcesOfType(typeClass);
-        if (sources.isEmpty()) return null;
-
+        var sources = getSourcesOfType(typeClass);
+        if (sources.isEmpty()) {
+            return null;
+        }
+        if (sources.size() > 1 && dev.granite.graniteskills.api.source.type.GrindstoneXpSource.class.isAssignableFrom(typeClass)) {
+            for (SkillSource<T> candidate : sources) {
+                if (candidate.skill() == Skills.FORGING) {
+                    return candidate;
+                }
+            }
+        }
         return sources.get(0);
     }
 

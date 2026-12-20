@@ -9,10 +9,12 @@ import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.level.LevelManager;
 import dev.granite.graniteskills.common.message.type.CommandMessage;
 import dev.granite.graniteskills.common.ui.ActionBarIdleMode;
+import dev.granite.graniteskills.common.ui.ActionBarManager;
 import dev.granite.graniteskills.common.ui.ActionBarToggleSubcommand;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.common.util.text.TextUtil;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricUser;
 import dev.granite.graniteskills.fabric.text.FabricGraniteText;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -229,11 +231,8 @@ public final class FabricPlayerUtilityCommands {
                             ActionBarIdleMode next = user.getActionBarIdleMode().toggled();
                             user.setActionBarIdleMode(next);
                             user.setShouldSave(true);
-                            String msg = p.getMsg(
-                                    next == ActionBarIdleMode.OFF
-                                            ? CommandMessage.TOGGLE_DISABLED
-                                            : CommandMessage.TOGGLE_ENABLED,
-                                    lo);
+                            applyIdleModeSideEffects(p, user, next);
+                            String msg = p.getMsg(messageKeyForSet(next), lo);
                             source.sendSuccess(() -> Component.literal(msg), false);
                             yield 1;
                         }
@@ -241,6 +240,7 @@ public final class FabricPlayerUtilityCommands {
                             ActionBarIdleMode m = Objects.requireNonNull(sub.mode());
                             user.setActionBarIdleMode(m);
                             user.setShouldSave(true);
+                            applyIdleModeSideEffects(p, user, m);
                             String msg = p.getMsg(messageKeyForSet(m), lo);
                             source.sendSuccess(() -> Component.literal(msg), false);
                             yield 1;
@@ -255,6 +255,20 @@ public final class FabricPlayerUtilityCommands {
             case ALWAYS -> CommandMessage.TOGGLE_MODE_SET_ALWAYS;
             case OFF -> CommandMessage.TOGGLE_MODE_SET_OFF;
         };
+    }
+
+    private static void applyIdleModeSideEffects(
+            FabricGraniteSkills plugin, User user, ActionBarIdleMode mode) {
+        ActionBarManager bars = plugin.getUiProvider().getActionBarManager();
+        ServerPlayer player = FabricUser.getPlayer(user);
+        switch (mode) {
+            case SMART -> {
+                bars.openSmartWindow(user, ActionBarManager.SMART_HEALTH_TICKS);
+                bars.requestIdlePrompt(user);
+            }
+            case ALWAYS -> bars.requestIdlePrompt(user);
+            case OFF -> plugin.getUiProvider().hideGraniteSidebar(user);
+        }
     }
 
     private static int executeLang(CommandContext<CommandSourceStack> ctx) {

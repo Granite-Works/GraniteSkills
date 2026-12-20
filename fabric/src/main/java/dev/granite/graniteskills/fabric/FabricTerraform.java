@@ -7,6 +7,7 @@ import dev.granite.graniteskills.api.source.type.BlockXpSource;
 import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.mana.ManaAbilityData;
+import dev.granite.graniteskills.common.mana.ManaAbilityLifecycle;
 import dev.granite.graniteskills.common.message.type.ManaAbilityMessage;
 import dev.granite.graniteskills.common.source.SourceTag;
 import dev.granite.graniteskills.common.user.User;
@@ -241,7 +242,7 @@ public final class FabricTerraform {
             return;
         }
         if (data.getCooldown() == 0) {
-            data.setReady(true);
+            ManaAbilityLifecycle.markReady(data, user, plugin);
             plugin.getAbilityManager().sendAbilityMessage(user, plugin.getMsg(ManaAbilityMessage.TERRAFORM_RAISE, locale));
             scheduleUnready(plugin, player, locale, data);
         } else {
@@ -263,7 +264,7 @@ public final class FabricTerraform {
             User user = plugin.getUserManager().getUser(player.getUUID());
             ManaAbilityData d = user.getManaAbilityData(MANA);
             if (!d.isActivated() && d.isReady()) {
-                d.setReady(false);
+                ManaAbilityLifecycle.clearReady(d);
                 plugin.getAbilityManager().sendAbilityMessage(user, plugin.getMsg(ManaAbilityMessage.TERRAFORM_LOWER, locale));
             }
         }, readyDurationTicks * 50L, TimeUnit.MILLISECONDS);
@@ -313,7 +314,7 @@ public final class FabricTerraform {
             return false;
         }
 
-        data.setActivated(true);
+        data.beginActive(durationTicks);
         if (player.level() instanceof ServerLevel soundWorld) {
             soundWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -338,8 +339,8 @@ public final class FabricTerraform {
         if (!data.isActivated()) {
             return;
         }
-        data.setActivated(false);
-        data.setReady(false);
+        data.endActive();
+        ManaAbilityLifecycle.clearReady(data);
         data.setCooldown((int) MANA.getCooldown(user.getManaAbilityLevel(MANA)) * 20);
         user.sendMessage(plugin.getMsg(ManaAbilityMessage.TERRAFORM_END, user.getLocale()));
     }

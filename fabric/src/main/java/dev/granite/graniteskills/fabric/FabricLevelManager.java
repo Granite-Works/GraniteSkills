@@ -1,5 +1,6 @@
 package dev.granite.graniteskills.fabric;
 
+import dev.granite.graniteskills.api.skill.Skill;
 import dev.granite.graniteskills.common.level.LevelManager;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.requirement.FabricRequirementHandlers;
@@ -32,7 +33,13 @@ public final class FabricLevelManager extends LevelManager {
         FabricEntityKillHandler.register(plugin);
         FabricCombatXpHandler.register(plugin);
         FabricStatisticXpHandler.start(plugin);
+        FabricSwimmingStatisticCredit.register(plugin);
         FabricJumpingXpHandler.register(plugin);
+    }
+
+    @Override
+    public void sendXpGainNotification(User user, Skill skill, double xpGained, double income) {
+        super.sendXpGainNotification(user, skill, xpGained, income);
     }
 
     @Override

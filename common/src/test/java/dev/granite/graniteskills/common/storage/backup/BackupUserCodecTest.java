@@ -6,7 +6,6 @@ import dev.granite.graniteskills.api.skill.Skills;
 import dev.granite.graniteskills.api.stat.Stat;
 import dev.granite.graniteskills.api.stat.StatModifier;
 import dev.granite.graniteskills.api.stat.Stats;
-import dev.granite.graniteskills.api.trait.Trait;
 import dev.granite.graniteskills.api.util.GraniteSkillsModifier.Operation;
 import dev.granite.graniteskills.common.user.UserState;
 import org.junit.jupiter.api.Test;

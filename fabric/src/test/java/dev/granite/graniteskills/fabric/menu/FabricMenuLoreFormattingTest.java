@@ -33,6 +33,31 @@ class FabricMenuLoreFormattingTest {
      * ability descriptions (no MiniMessage tokens): each wrapped chunk is at most 42 characters.
      */
     @Test
+    void wordWrapMiniMessage_upgradeValueFormat_wrapsByVisibleWidth() {
+        String in =
+                "<dark_gray>5.0→<white>10.0 items you enchant using the enchantment table have a "
+                        + "{value}% chance";
+        List<String> lines = FabricMenuLoreFormatting.wordWrapPlain(in, 42);
+        assertTrue(lines.size() >= 2, "expected wrap: " + lines);
+        for (String line : lines) {
+            int visible = 0;
+            int i = 0;
+            while (i < line.length()) {
+                if (line.charAt(i) == '<') {
+                    int close = line.indexOf('>', i);
+                    if (close > i) {
+                        i = close + 1;
+                        continue;
+                    }
+                }
+                visible++;
+                i++;
+            }
+            assertTrue(visible <= 42, "visible width " + visible + " on: " + line);
+        }
+    }
+
+    @Test
     void wordWrapPlain_multilineAbilityBody_noChunkExceeds42() {
         String body =
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbb "

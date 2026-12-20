@@ -1,12 +1,17 @@
 package dev.granite.graniteskills.common.ui;
 
+import dev.granite.graniteskills.api.mana.ManaAbilities;
+import dev.granite.graniteskills.api.mana.ManaAbilityProvider;
 import dev.granite.graniteskills.api.skill.Skill;
 import dev.granite.graniteskills.api.trait.Trait;
 import dev.granite.graniteskills.api.trait.TraitProvider;
 import dev.granite.graniteskills.api.trait.Traits;
 import dev.granite.graniteskills.common.GraniteSkillsPlugin;
 import dev.granite.graniteskills.common.config.Option;
+import dev.granite.graniteskills.common.message.MessageKey;
+import dev.granite.graniteskills.common.message.MessageProvider;
 import dev.granite.graniteskills.common.message.PlatformLogger;
+import dev.granite.graniteskills.common.message.type.SidebarMessage;
 import dev.granite.graniteskills.common.scheduler.Scheduler;
 import dev.granite.graniteskills.common.scheduler.Task;
 import dev.granite.graniteskills.common.scheduler.TaskRunnable;
@@ -32,6 +37,8 @@ class SmartWindowExpireTest {
 
     private static Field traitProvider;
     private static Object previousTraitProvider;
+    private static Field manaAbilityProvider;
+    private static Object previousManaAbilityProvider;
 
     @BeforeAll
     static void disableManaTraitLookup() throws Exception {
@@ -39,12 +46,25 @@ class SmartWindowExpireTest {
         traitProvider.setAccessible(true);
         previousTraitProvider = traitProvider.get(Traits.MAX_MANA);
         traitProvider.set(Traits.MAX_MANA, disabledTrait());
+
+        manaAbilityProvider = ManaAbilities.class.getDeclaredField("provider");
+        manaAbilityProvider.setAccessible(true);
+        previousManaAbilityProvider = manaAbilityProvider.get(ManaAbilities.SPEED_MINE);
+        ManaAbilityProvider disabledMana = disabledManaAbility();
+        for (ManaAbilities ability : ManaAbilities.values()) {
+            manaAbilityProvider.set(ability, disabledMana);
+        }
     }
 
     @AfterAll
     static void restoreManaTraitLookup() throws Exception {
         if (traitProvider != null) {
             traitProvider.set(Traits.MAX_MANA, previousTraitProvider);
+        }
+        if (manaAbilityProvider != null) {
+            for (ManaAbilities ability : ManaAbilities.values()) {
+                manaAbilityProvider.set(ability, previousManaAbilityProvider);
+            }
         }
     }
 
@@ -72,6 +92,30 @@ class SmartWindowExpireTest {
     }
 
     @Test
+    void smartTicksDecayWhileExternalOverlaySuppressesIdle() throws Exception {
+        Harness harness = Harness.open();
+        try {
+            User user = new TestUser(UUID.randomUUID(), harness.plugin);
+            user.setMana(10);
+            user.setLocale(Locale.ENGLISH);
+            user.setActionBarIdleMode(ActionBarIdleMode.SMART);
+            harness.users.addUser(user);
+            harness.bars.openSmartWindow(user, 100);
+            harness.bars.setServerTick(10);
+            harness.bars.noteExternalOverlayContent(user);
+            int before = refresh(harness.bars, user);
+            TaskRunnable idle = harness.scheduler.syncTasks.get(1);
+            idle.run();
+            idle.run();
+            assertEquals(1, harness.bars.lines.size(), "sidebar stays visible during external overlay");
+            int after = refresh(harness.bars, user);
+            assertTrue(after < before, "smart window should decay during external hold");
+        } finally {
+            harness.close();
+        }
+    }
+
+    @Test
     void alwaysStaysVisibleWhileIdleIsAllowed() throws Exception {
         Harness harness = Harness.open();
         try {
@@ -88,7 +132,8 @@ class SmartWindowExpireTest {
             idle.run();
             System.out.println("alwaysLine=" + harness.bars.lines);
             assertEquals(1, harness.bars.lines.size());
-            assertEquals("20/20 10/20", harness.bars.lines.get(0));
+            assertTrue(harness.bars.lines.get(0).contains("20/20"));
+            assertTrue(harness.bars.lines.get(0).contains("10/20"));
 
             user.setActionBarIdleMode(ActionBarIdleMode.SMART);
             harness.bars.lines.clear();
@@ -105,7 +150,7 @@ class SmartWindowExpireTest {
     }
 
     @Test
-    void offSendsNoIdleLine() throws Exception {
+    void offHidesSidebar() throws Exception {
         Harness harness = Harness.open();
         try {
             User user = new TestUser(UUID.randomUUID(), harness.plugin);
@@ -123,7 +168,8 @@ class SmartWindowExpireTest {
             user.setActionBarIdleMode(ActionBarIdleMode.ALWAYS);
             idle.run();
             assertEquals(1, harness.bars.lines.size());
-            assertEquals("20/20 10/20", harness.bars.lines.get(0));
+            assertTrue(harness.bars.lines.get(0).contains("20/20"));
+            assertTrue(harness.bars.lines.get(0).contains("10/20"));
 
             user.setActionBarIdleMode(ActionBarIdleMode.OFF);
             harness.bars.lines.clear();
@@ -168,7 +214,8 @@ class SmartWindowExpireTest {
 
             harness.bars.resetActionBar(user);
             idle.run();
-            assertEquals("20/20 10/20", harness.bars.lines.get(0));
+            assertTrue(harness.bars.lines.get(0).contains("20/20"));
+            assertTrue(harness.bars.lines.get(0).contains("10/20"));
         } finally {
             harness.close();
         }
@@ -214,6 +261,58 @@ class SmartWindowExpireTest {
         Field field = ActionBarManager.class.getDeclaredField("smartRemainingTicks");
         field.setAccessible(true);
         ((Map<UUID, Integer>) field.get(bars)).put(uuid, 0);
+    }
+
+    private static MessageProvider stubMessages(GraniteSkillsPlugin plugin) {
+        return new MessageProvider(plugin) {
+            @Override
+            public String getRaw(MessageKey key, Locale locale) {
+                if (key == SidebarMessage.HP) {
+                    return "{hp}/{max_hp}";
+                }
+                if (key == SidebarMessage.MANA) {
+                    return "{mana}/{max_mana}";
+                }
+                return key.getPath();
+            }
+
+            @Override
+            public String applyFormatting(String message) {
+                return message;
+            }
+
+            @Override
+            public String componentToString(Component component) {
+                return component == null ? "" : component.toString();
+            }
+
+            @Override
+            public Component stringToComponent(String message) {
+                return Component.text(message == null ? "" : message);
+            }
+        };
+    }
+
+    private static ManaAbilityProvider disabledManaAbility() {
+        return (ManaAbilityProvider) java.lang.reflect.Proxy.newProxyInstance(
+                ManaAbilityProvider.class.getClassLoader(),
+                new Class<?>[]{ManaAbilityProvider.class},
+                SmartWindowExpireTest::disabledManaInvoke);
+    }
+
+    private static Object disabledManaInvoke(Object proxy, Method method, Object[] args) {
+        return switch (method.getName()) {
+            case "isEnabled", "optionBoolean" -> false;
+            case "optionInt", "getUnlock", "getLevelUp", "getMaxLevel" -> 0;
+            case "optionDouble", "getBaseValue", "getValuePerLevel", "getValue",
+                    "getDisplayValue", "getBaseCooldown", "getCooldownPerLevel",
+                    "getCooldown", "getBaseManaCost", "getManaCostPerLevel",
+                    "getManaCost" -> 0.0;
+            case "optionString", "getDisplayName", "getDescription" -> "";
+            case "optionStringList" -> java.util.List.of();
+            case "optionMap" -> Map.of();
+            default -> null;
+        };
     }
 
     private static TraitProvider disabledTrait() {
@@ -306,6 +405,7 @@ class SmartWindowExpireTest {
             OnlineUsers[] users = new OnlineUsers[1];
             boolean[] idleAllowed = {true};
             UiProvider[] ui = new UiProvider[1];
+            MessageProvider[] messages = new MessageProvider[1];
             GraniteSkillsPlugin plugin = (GraniteSkillsPlugin) java.lang.reflect.Proxy.newProxyInstance(
                     GraniteSkillsPlugin.class.getClassLoader(),
                     new Class<?>[]{GraniteSkillsPlugin.class},
@@ -338,8 +438,20 @@ class SmartWindowExpireTest {
                         if ("getMsg".equals(method.getName())) {
                             return "{hp}/{max_hp} {mana}/{max_mana}";
                         }
+                        if ("getMessageProvider".equals(method.getName())) {
+                            return messages[0];
+                        }
                         if ("getUiProvider".equals(method.getName())) {
                             return ui[0];
+                        }
+                        if ("configString".equals(method.getName())) {
+                            return "en";
+                        }
+                        if ("getPluginFolder".equals(method.getName())) {
+                            return new java.io.File("build/tmp/smart-window-test");
+                        }
+                        if ("getResource".equals(method.getName()) || "saveResource".equals(method.getName())) {
+                            return null;
                         }
                         if ("configBoolean".equals(method.getName())) {
                             if (args[0] == Option.ACTION_BAR_IDLE) {
@@ -368,6 +480,7 @@ class SmartWindowExpireTest {
                         }
                         return null;
                     });
+            messages[0] = stubMessages(plugin);
             scheduler[0] = new IdleScheduler(plugin);
             users[0] = new OnlineUsers(plugin);
             traits[0] = new TraitManager(plugin) {
@@ -418,6 +531,17 @@ class SmartWindowExpireTest {
 
             @Override
             public void sendTitle(User user, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+            }
+
+            @Override
+            public void showGraniteSidebar(User user, GraniteSidebarContent content) {
+                lines.clear();
+                lines.add(content.title() + "|" + content.hpLine() + "|" + content.manaLine());
+            }
+
+            @Override
+            public void hideGraniteSidebar(User user) {
+                lines.clear();
             }
         };
     }
@@ -478,6 +602,17 @@ class SmartWindowExpireTest {
 
                 @Override
                 public void sendTitle(User user, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+                }
+
+                @Override
+                public void showGraniteSidebar(User user, GraniteSidebarContent content) {
+                    lines.clear();
+                    lines.add(content.title() + "|" + content.hpLine() + "|" + content.manaLine());
+                }
+
+                @Override
+                public void hideGraniteSidebar(User user) {
+                    lines.clear();
                 }
             });
             this.lines = lines;

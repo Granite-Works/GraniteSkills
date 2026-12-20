@@ -2,6 +2,16 @@
 # Granite Skills message file
 # ----------------------------
 
+sidebar:
+  title: "<gold><bold>GRANITE SKILLS"
+  hp: "<red>❤ Health <white>{hp}<gray>/<white>{max_hp}"
+  mana: "<aqua>✦ Mana <white>{mana}<gray>/<white>{max_mana}"
+  spacer: " "
+  ability_readied: "<light_purple>{name}<gray> · <gray>Readied · {seconds}s"
+  ability_active: "<light_purple>{name}<gray> · <green>{seconds}s left"
+  ability_cooldown: "<light_purple>{name}<gray> · <gray>Ready in {seconds}s"
+  ability_ready: "<light_purple>{name}<gray> · <gray>Ready in {seconds}s"
+
 abilities:
   bountiful_harvest:
     name: Bountiful Harvest
@@ -250,6 +260,10 @@ abilities:
     name: Lucky Table
     desc: "Items you enchant using the enchantment table have a {value}% chance of upgrading the enchantment level by 1 if not max level."
     info: "{value}% Enchant Upgrade Chance"
+  sorcerer:
+    name: Sorcerer
+    desc: "Earn {value}% more Sorcery XP."
+    info: "+{value}% XP"
   life_essence:
     name: Life Essence
     desc: Instant Health potions heal {value}% more.
@@ -634,12 +648,12 @@ commands:
     enabled: "<green>Your skills action bar has been enabled"
     disabled: "<red>Your skills action bar has been disabled"
     not_enabled: "<yellow>Skills action bar is not enabled on this server!"
-    mode_set_smart: "<green>Action bar idle mode set to Smart"
-    mode_set_always: "<green>Action bar idle mode set to Always"
-    mode_set_off: "<green>Action bar idle mode set to Off"
-    mode_status: "<yellow>Action bar idle mode: {mode}"
-    invalid_subcommand: "<red>Unknown action bar mode. Use smart, always, off, or status."
-    desc: Toggles your own skills action bar.
+    mode_set_smart: "<green>Granite sidebar set to Smart (shows temporarily on health, mana, join, and world change)"
+    mode_set_always: "<green>Granite sidebar set to Always (health/mana stay visible on the scoreboard)"
+    mode_set_off: "<green>Granite sidebar hidden (Off). Brief XP/ability action-bar messages still allowed."
+    mode_status: "<yellow>Granite sidebar mode: {mode}"
+    invalid_subcommand: "<red>Unknown sidebar mode. Use smart, always, off, or status."
+    desc: Toggles Granite sidebar visibility (/toggle and /abtoggle use the same cycle).
   top:
     desc: Shows the top players in a skill
     power_header: "<white>--==<aqua><bold>All Skills Leaderboard</bold><white>==--"
@@ -962,7 +976,10 @@ sources:
     combine_armor_per_level: Combine Armor with Book
     combine_tool_per_level: Combine Tool with Book
   grindstone:
+    grindstone: Disenchant Item with Grindstone
     grindstone_per_level: Disenchant Item with Grindstone
+    grindstone_levels: Disenchant Item with Grindstone
+    grindstone_level: Disenchant Item with Grindstone
   units:
     damage: Damage
     meter: Meter

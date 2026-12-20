@@ -4,7 +4,10 @@ import dev.granite.graniteskills.api.trait.Trait;
 import dev.granite.graniteskills.api.trait.Traits;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricPlayerEntityRefs;
+import dev.granite.graniteskills.fabric.FabricRespawnDiagnosticHooks;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -45,7 +48,21 @@ public final class FabricHpTrait extends FabricTraitImpl {
 
     @Override
     protected void reload(ServerPlayer player, Trait trait) {
-        plugin.getScheduler().executeSync(() -> setHealth(player, plugin.getUserManager().getUser(player.getUUID())));
+        UUID id = player.getUUID();
+        Runnable apply =
+                () -> {
+                    ServerPlayer live = FabricPlayerEntityRefs.livePlayer(plugin, id);
+                    if (live == null) {
+                        return;
+                    }
+                    setHealth(live, plugin.getUserManager().getUser(id));
+                };
+        MinecraftServer server = plugin.getServer();
+        if (server != null && server.isSameThread()) {
+            apply.run();
+        } else {
+            plugin.getScheduler().executeSync(apply);
+        }
     }
 
     @Override
@@ -60,8 +77,18 @@ public final class FabricHpTrait extends FabricTraitImpl {
         }
         int delay = Traits.HP.optionInt("update_delay");
         if (delay > 0) {
-            plugin.getScheduler().scheduleSync(() -> applyWorldChange(player, user, from, to), delay * 50L,
-                    java.util.concurrent.TimeUnit.MILLISECONDS);
+            UUID id = player.getUUID();
+            plugin.getScheduler()
+                    .scheduleSync(
+                            () -> {
+                                ServerPlayer live = FabricPlayerEntityRefs.livePlayer(plugin, id);
+                                if (live == null) {
+                                    return;
+                                }
+                                applyWorldChange(live, user, from, to);
+                            },
+                            delay * 50L,
+                            java.util.concurrent.TimeUnit.MILLISECONDS);
         } else {
             applyWorldChange(player, user, from, to);
         }
@@ -89,6 +116,7 @@ public final class FabricHpTrait extends FabricTraitImpl {
     }
 
     private void setHealth(ServerPlayer player, User user) {
+        float healthBefore = player.getHealth();
         Trait trait = Traits.HP;
         double modifier = user.getBonusTraitLevel(trait);
         AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
@@ -132,5 +160,6 @@ public final class FabricHpTrait extends FabricTraitImpl {
                 player.setHealth((float) attribute.getValue());
             }
         }
+        FabricRespawnDiagnosticHooks.logHealDelta(player, healthBefore, player.getHealth(), "hp_trait_set");
     }
 }

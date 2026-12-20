@@ -34,6 +34,10 @@ public enum Option {
     ACTION_BAR_USE_SUFFIX("action_bar.use_suffix", OptionType.BOOLEAN),
     ACTION_BAR_FORMAT_LAST("action_bar.format_last", OptionType.BOOLEAN),
     ACTION_BAR_UPDATE_ASYNC("action_bar.update_async", OptionType.BOOLEAN),
+    /** Minimum server ticks to treat outbound action-bar/overlay traffic as blocking idle (default = vanilla overlay 60). */
+    ACTION_BAR_EXTERNAL_OVERLAY_HOLD_TICKS("action_bar.external_overlay_hold_ticks", OptionType.INT),
+    /** Extra server ticks after hold expires before idle HP/mana may resume (readability; no wire duration exists). */
+    ACTION_BAR_EXTERNAL_OVERLAY_QUIET_TICKS("action_bar.external_overlay_quiet_ticks", OptionType.INT),
     // Boss bar options
     BOSS_BAR_ENABLED("boss_bar.enabled", OptionType.BOOLEAN),
     BOSS_BAR_MODE("boss_bar.mode", OptionType.STRING),

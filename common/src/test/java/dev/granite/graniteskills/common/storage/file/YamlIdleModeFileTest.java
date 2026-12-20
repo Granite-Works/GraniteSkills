@@ -41,15 +41,7 @@ class YamlIdleModeFileTest {
         traitProvider.set(Traits.MAX_MANA, (TraitProvider) java.lang.reflect.Proxy.newProxyInstance(
                 TraitProvider.class.getClassLoader(),
                 new Class<?>[]{TraitProvider.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "isEnabled", "optionBoolean" -> false;
-                    case "optionInt" -> 0;
-                    case "optionDouble" -> 0.0;
-                    case "optionString", "getDisplayName", "getMenuDisplay" -> "";
-                    case "optionStringList" -> List.of();
-                    case "optionMap" -> java.util.Map.of();
-                    default -> null;
-                }));
+                YamlIdleModeFileTest::disabledTraitInvoke));
     }
 
     @AfterAll
@@ -189,5 +181,17 @@ class YamlIdleModeFileTest {
         public boolean canSelectJob(Skill skill) {
             return false;
         }
+    }
+
+    private static Object disabledTraitInvoke(Object proxy, java.lang.reflect.Method method, Object[] args) {
+        return switch (method.getName()) {
+            case "isEnabled", "optionBoolean" -> false;
+            case "optionInt" -> 0;
+            case "optionDouble" -> 0.0;
+            case "optionString", "getDisplayName", "getMenuDisplay" -> "";
+            case "optionStringList" -> List.of();
+            case "optionMap" -> java.util.Map.of();
+            default -> null;
+        };
     }
 }

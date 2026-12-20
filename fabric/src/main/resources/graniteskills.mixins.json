@@ -46,9 +46,15 @@
     "ServerPlayerEntityParrySwingMixin",
     "ServerPlayerEntityShieldAbsorptionSwingMixin",
     "ServerPlayerExperienceBonusMixin",
+    "ServerPlayerOverlayYieldMixin",
+    "ServerGamePacketListenerActionBarMixin",
     "PistonPlacedBlockMixin",
     "FallingBlockPlacedMixin",
     "LevelXpOccurrenceMixin",
-    "SaplingBlockPlacedClearMixin"
+    "LevelMultiBreakAttributionMixin",
+    "SaplingBlockPlacedClearMixin",
+    "LivingEntityRespawnDiagMixin",
+    "PlayerListRespawnDiagMixin",
+    "ServerGamePacketListenerRespawnDiagMixin"
   ]
 }

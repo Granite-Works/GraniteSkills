@@ -4,6 +4,7 @@ import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.storage.sql.SqlStorageProvider;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.item.FabricLegacyItemMigrator;
+import dev.granite.graniteskills.fabric.ui.FabricSidebarDisplayTracker;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -38,7 +39,8 @@ public final class FabricPlayerLifecycle {
     }
 
     public static void register(FabricGraniteSkills plugin) {
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> rebindRespawned(plugin, newPlayer));
+        ServerPlayerEvents.AFTER_RESPAWN.register(
+                (oldPlayer, newPlayer, alive) -> handlePlayerReplaced(plugin, oldPlayer, newPlayer));
         ServerChunkEvents.CHUNK_LOAD.register(FabricPlayerLifecycle::migrateChunk);
         ServerTickEvents.END_SERVER_TICK.register(FabricPlayerLifecycle::migrateQueuedChunkEntities);
 
@@ -66,6 +68,10 @@ public final class FabricPlayerLifecycle {
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ServerPlayer player = handler.player;
+            User disconnectUser = plugin.getUserManager().getUser(player.getUUID());
+            if (disconnectUser != null && plugin.getUiProvider() instanceof FabricUiProvider fabricUi) {
+                fabricUi.dropPlayerSidebar(player);
+            }
             if (!plugin.getUserManager().hasUser(player.getUUID())) {
                 return;
             }
@@ -79,6 +85,7 @@ public final class FabricPlayerLifecycle {
                     // only rebind to the new ServerPlayer (JOIN already refreshed traits).
                     plugin.getScheduler().executeSync(() -> {
                         if (server.getPlayerList().getPlayer(uuid) == null) {
+                            FabricExternalMultiBreak.clearPlayer(uuid);
                             plugin.getUserManager().removeUser(uuid);
                         } else {
                             ServerPlayer online = server.getPlayerList().getPlayer(uuid);
@@ -113,7 +120,27 @@ public final class FabricPlayerLifecycle {
     }
 
     public static void rebindRespawned(FabricGraniteSkills plugin, ServerPlayer player) {
-        refreshOnlineUser(plugin, player);
+        handlePlayerReplaced(plugin, null, player);
+    }
+
+    /**
+     * Runs when the server replaces the player entity (respawn). Clears display/sidebar bindings keyed by UUID,
+     * rebinds {@link FabricUser} to the live entity, and reapplies stats/traits on the new entity.
+     */
+    public static void handlePlayerReplaced(
+            FabricGraniteSkills plugin, ServerPlayer oldPlayer, ServerPlayer newPlayer) {
+        if (plugin == null || newPlayer == null) {
+            return;
+        }
+        FabricRespawnDiagnostics.logReplacement(oldPlayer, newPlayer);
+        java.util.UUID id = newPlayer.getUUID();
+        FabricSidebarDisplayTracker.dropUuid(id);
+        if (plugin.getUiProvider() instanceof FabricUiProvider fabricUi) {
+            fabricUi.dropPlayerSidebar(newPlayer);
+        }
+        FabricExternalMultiBreak.clearPlayer(id);
+        refreshOnlineUser(plugin, newPlayer);
+        FabricRespawnDiagnosticHooks.logRefreshOnlineUser(plugin, newPlayer);
     }
 
     private static void migratePlayer(ServerPlayer player) {

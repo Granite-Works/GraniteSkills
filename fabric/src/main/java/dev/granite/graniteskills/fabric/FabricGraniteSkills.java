@@ -38,7 +38,6 @@ import dev.granite.graniteskills.common.skill.SkillManager;
 import dev.granite.graniteskills.common.skill.SkillRegistry;
 import dev.granite.graniteskills.common.source.SourceTypeRegistry;
 import dev.granite.graniteskills.common.stat.StatLoader;
-import dev.granite.graniteskills.fabric.trait.FabricHealthRegenTraits;
 import dev.granite.graniteskills.common.stat.StatManager;
 import dev.granite.graniteskills.common.stat.StatRegistry;
 import dev.granite.graniteskills.common.storage.StorageFactory;
@@ -62,6 +61,7 @@ import dev.granite.graniteskills.fabric.menu.FabricGraniteMenuTemplateRegistry;
 import dev.granite.graniteskills.fabric.menu.FabricMenuLoaders;
 import dev.granite.graniteskills.fabric.menu.FabricMenuRegistry;
 import dev.granite.graniteskills.fabric.requirement.FabricRequirementManager;
+import dev.granite.graniteskills.fabric.trait.FabricHealthRegenTraits;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -204,6 +204,7 @@ public final class FabricGraniteSkills implements GraniteSkillsPlugin {
         antiAfkManager.registerChecks();
 
         FabricPlayerLifecycle.register(this);
+        FabricSidebarLifecycle.register(this);
 
         scheduler.executeSync(this::finishEnable);
     }
@@ -220,7 +221,16 @@ public final class FabricGraniteSkills implements GraniteSkillsPlugin {
         new dev.granite.graniteskills.fabric.region.FabricPlacedBlocks(this);
         traitManager.registerTraitImplementations();
         FabricPlayerDeathReset.register(this);
+        FabricRespawnDiagnosticHooks.register(this);
+        if (FabricRespawnDiagnostics.isEnabled()) {
+            FabricRespawnDiagnostics.bindServer(getServer());
+        }
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            FabricRespawnDiagnostics.onServerTick(server);
+            uiProvider.getActionBarManager().setServerTick(server.getTickCount());
+            if (server.getTickCount() % 100 == 0) {
+                FabricExternalMultiBreak.purgeStaleState();
+            }
             if (server.getTickCount() % 20 != 0) {
                 return;
             }
@@ -621,6 +631,7 @@ public final class FabricGraniteSkills implements GraniteSkillsPlugin {
             throw new IllegalStateException("GraniteSkills runtime is not ready yet");
         }
         logger.info("GraniteSkills: reloading configuration and skill data...");
+        runReloadStep("sidebar HUD reset", () -> uiProvider.clearAllGraniteSidebars());
         runReloadStep("messages", () -> messageProvider.loadMessages());
         runReloadStep("config options", () -> configProvider.loadOptions());
         runReloadStep("items registry", () -> itemRegistry.loadFromDisk());

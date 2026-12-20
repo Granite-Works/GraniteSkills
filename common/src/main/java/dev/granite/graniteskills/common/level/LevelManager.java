@@ -48,6 +48,44 @@ public abstract class LevelManager {
     public abstract void playLevelUpSound(@NotNull User user);
 
     public void addXp(User user, Skill skill, @Nullable XpSource source, double amount) {
+        addXp(user, skill, source, amount, true);
+    }
+
+    /**
+     * Awards XP without updating XP action bar / boss bar. Used when multiple gains are batched into one notification.
+     *
+     * @return XP added to the skill after multipliers and the jobs income surfaced to the UI (may be 0 when batched)
+     */
+    public XpGainNotification addXpWithoutNotification(User user, Skill skill, @Nullable XpSource source, double amount) {
+        if (amount == 0) {
+            return XpGainNotification.none();
+        }
+        double amountToAdd = amount * calculateMultiplier(user, skill);
+        var res = plugin.getEventHandler().callXpGainEvent(user, skill, source, amountToAdd);
+        if (res.first()) {
+            return XpGainNotification.none();
+        }
+        return addXpRaw(user, skill, res.second(), source, false);
+    }
+
+    public void sendXpGainNotification(User user, Skill skill, double xpGained, double income) {
+        if (xpGained <= 0.0) {
+            return;
+        }
+        sendXpUi(user, skill, xpGained, income);
+    }
+
+    public record XpGainNotification(double xpGained, double income) {
+        public static XpGainNotification none() {
+            return new XpGainNotification(0.0, 0.0);
+        }
+
+        public XpGainNotification add(XpGainNotification other) {
+            return new XpGainNotification(xpGained + other.xpGained, income + other.income);
+        }
+    }
+
+    public void addXp(User user, Skill skill, @Nullable XpSource source, double amount, boolean notify) {
         if (amount == 0) return; // Ignore if source amount is 0
 
         double amountToAdd = amount * calculateMultiplier(user, skill);
@@ -56,18 +94,27 @@ public abstract class LevelManager {
         var res = plugin.getEventHandler().callXpGainEvent(user, skill, source, amountToAdd);
         if (res.first()) return;
 
-        addXpRaw(user, skill, res.second(), source);
+        addXpRaw(user, skill, res.second(), source, notify);
     }
 
     protected void addXpRaw(User user, Skill skill, double amount, @Nullable XpSource xpSource) {
-        if (amount <= 0.0) return;
+        addXpRaw(user, skill, amount, xpSource, true);
+    }
+
+    protected XpGainNotification addXpRaw(
+            User user, Skill skill, double amount, @Nullable XpSource xpSource, boolean notify) {
+        if (amount <= 0.0) {
+            return XpGainNotification.none();
+        }
 
         double income = addJobsIncome(user, skill, amount, xpSource);
 
         user.addSkillXp(skill, amount);
         checkLevelUp(user, skill);
-        // Send action bar and boss bar
-        sendXpUi(user, skill, amount, income);
+        if (notify) {
+            sendXpUi(user, skill, amount, income);
+        }
+        return new XpGainNotification(amount, income);
     }
 
     private double addJobsIncome(User user, Skill skill, double amount, @Nullable XpSource source) {
@@ -144,10 +191,10 @@ public abstract class LevelManager {
         double levelXp = xpRequirements.getXpRequired(skill, level + 1);
         boolean maxed = xpRequirements.getListSize(skill) <= user.getSkillLevel(skill) - 1 || level >= skill.getMaxLevel();
 
-        plugin.getUiProvider().getActionBarManager().sendXpActionBar(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
         if (plugin.configBoolean(Option.BOSS_BAR_ENABLED)) {
             plugin.getUiProvider().sendXpBossBar(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
         }
+        // Approved Fabric layout: skill XP uses boss bar only (no action-bar fallback when boss bar is off).
     }
 
     public void checkLevelUp(User user, Skill skill) {

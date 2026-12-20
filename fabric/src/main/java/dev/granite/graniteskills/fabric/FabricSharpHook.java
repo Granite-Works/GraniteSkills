@@ -5,6 +5,7 @@ import dev.granite.graniteskills.api.mana.ManaAbility;
 import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.mana.ManaAbilityData;
+import dev.granite.graniteskills.common.mana.ManaAbilityLifecycle;
 import dev.granite.graniteskills.common.message.type.ManaAbilityMessage;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.common.util.text.TextUtil;
@@ -120,7 +121,7 @@ public final class FabricSharpHook {
             return;
         }
         ManaAbilityData data = user.getManaAbilityData(MANA);
-        data.setActivated(true);
+        data.beginActive(1);
         if (MANA.optionBoolean("enable_sound", true)) {
             world.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0f, 1.5f);
@@ -135,8 +136,8 @@ public final class FabricSharpHook {
         if (!data.isActivated()) {
             return;
         }
-        data.setActivated(false);
-        data.setReady(false);
+        data.endActive();
+        ManaAbilityLifecycle.clearReady(data);
         data.setCooldown((int) MANA.getCooldown(user.getManaAbilityLevel(MANA)) * 20);
     }
 

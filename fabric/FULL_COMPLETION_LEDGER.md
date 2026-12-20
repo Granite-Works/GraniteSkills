@@ -1,16 +1,196 @@
 ﻿# Granite Skills and GraniteLib completion ledger
 
 Starting commit: `0c204cb86689b5a4d4609202c97ea47ba9f041b7` (2.3.179).
-Frozen review pair: **GraniteSkills 2.3.244** + **GraniteLib 0.2.0-alpha.21**.
-Overall: **INCOMPLETE**. 271 cases PASS on this pair. The open cases are the four user tests below and `AC-MATRIX-FINAL`, which waits on them.
 
-SHA-256 runtime `9686FF0F7F4752087EFF33E25F3987A2EA8C72FDC0867C1BCE744DFD4D147145`  
-SHA-256 sources `4EC885D56D655C0C859ECBD8643930AEA0D615B70A38C19DFCDBD9785826E9FE`  
-SHA-256 GraniteLib `4DAC9D41B03C2D71126263C0352F3E7245BE498198F6028DAB73548C1AA32CAA`
+**Owner MAIN (Apex, owner-installed 2026-11-23):** **GraniteSkills 2.3.274** + **GraniteLib 0.2.0-alpha.23**. Scoped owner passes: `docs/solutions/MAIN-274-owner-acceptance.md`. **Whole-product ledger: INCOMPLETE** — do not treat owner checklist as full completion.
+
+### 2.3.274 (FallingTree handoff + owner MAIN promotion)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `BA4CC1E67D3337D8BE1C4ED70A8DEC30CC39F52CF71585C82303697360A465C1` |
+| Review ZIP | `GraniteSkills_Review_2.3.274.zip` SHA-256 `DC0160C26AEAB4CC0D69FFCE422C249405369830A48C3E2EBB8DB2665DD8CE5A` |
+| Owner MAIN | Scoped **PASS**: tree vein notify, Ore Harvester, death/respawn/interactions, sidebar lifecycle, prior missing-sidebar **visibility** (acceptance only; **no confirmed historical cause**) |
+| FallingTree disposable | `falling-tree-xp-probe` **PASS** — owner compact 499/500/501 + core overlap/placed/foliage |
+| Targeted disposable | 19-probe candidate suite **PASS** (see `CANDIDATE_274_VERIFICATION.md`; harness notes on two-boot persist + handoff filename **fixed** in probe source) |
+| Full matrix 265 | **NOT re-run** on 274; historical **265/265 PASS** on **2.3.254** only |
+| Prior MAIN | **2.3.270** death/respawn acceptance preserved in docs; superseded for **jar identity** on Apex |
+
+### 2.3.265 (attribution growth — **withheld**, probe FAIL)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `CA5503CE9FE9C695F7A4525982B3FB1AE9F6FE4CEA1230DA7A9F0CDA245CB31C` |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.265.zip` SHA-256 `AC6E0D65F9BAE0C83DF482C0A282F1D0822D3892EDCB8E17721375A7E7C65A76` |
+| FallingTree | Disposable `falling-tree-xp-probe-result.txt` **FAIL** — incomplete neighbour awards (e.g. 55/63), vein aggregate mismatch, placed fixture not reconciled; probe gates were too loose in bundle summary. Do **not** promote to MAIN. |
+| Sidebar | Unchanged protections + `docs/solutions/sidebar-missing-player-collection.md` (OPEN; not fixed) |
+
+### 2.3.266 (settle completeness + strict probe — **not promoted**, `passCore` only)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `F5CF3D2B073BB1336FB13E98FA1A88C45D33A681349207C118F1F773C570DC1C` |
+| FallingTree | Disposable `falling-tree-xp-probe-result.txt`: **`passCore=true`** (64/80 unique attribution, 63/79 settle awards, vein=progress, placed reject, intruder 0); **`passBound=false`** (512 cap ledger not exercised — operation finalizes at ~256 before `operation_capacity_rejected` lines). Single-op guard + attribution dedupe + settle stability fixes applied. |
+| Regression | Sidebar suite + xp-multiblock + ore-harvester **PASS** (`run_targeted_verification_266.ps1`). FallingTree line **FAIL** (overall). |
+| Sidebar | Exact `/toggle` / `/abtoggle` diagnostics in `docs/solutions/sidebar-missing-player-collection.md` (OPEN) |
+
+### 2.3.264 (FallingTree reconcile + sidebar regressions)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `1E46C9DEB6443EC707ED4C0896C64A095DB1492497F67AB0677F9D512EF53CA4` |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.264.zip` SHA-256 `B7E5875A0E9F9FE70FF50AFC32F5EB3BBFEB5FB8423B26F00F28F1E9FEA14D0C` |
+| FallingTree | Real **FallingTree-26.3-25.jar** (`fallingtree` v**25**), production `ignoreTools=false`. 64 jungle snapshot, 63 neighbour settle awards + origin; `ledgerTreeXpSum=524.8`, `veinNotificationXp=532.8`, `intruderLeakToA=0`, placed log rejected ×1. `falling-tree-xp-probe` **PASS**. `tools/run_targeted_verification_264.ps1` |
+| Sidebar | Foreign reclaim not forced; `sidebar-foreign-display-probe`, lifecycle/format/layout/toggle/abtoggle **PASS**. Stale-foreign join recovery + `[SidebarDiag]` only — owner missing-sidebar case **unreproduced** |
+| Regression | `xp-multiblock-probe`, `ore-harvester-vein-probe` PASS |
+
+### 2.3.262 (failed candidate — probe assertion)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `A781DA4F9E2E5A465CAF8173D14D63E72DFB984777BA778673ECE2D1ACFBFA0E` |
+| Note | Mod awards matched ledger/XPDIAG; probe failed comparing `getSkillXp` bar delta to naive `512` after multi level-up |
+
+### 2.3.260 (sidebar lifecycle + symbol formatting)
+
+| Area | Evidence |
+|------|----------|
+| JAR | SHA-256 `C3A33E264A785A49028E8864B28CAB3E9FE8798D6E52B556B231E2F7FCE18BD3` |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.260.zip` SHA-256 `CD78FED1035D1626864DE2E7CB8C7E3E90D17A30E7D0F54D852854350D8371B7` |
+| Targeted probes | 13/13 PASS — lifecycle, format (❤/✦), foreign display, toggle stress, layout, vein, anvil, persist, grindstone |
+| Readied fix | `docs/solutions/sidebar-readied-row-pause.md` — sidebar no longer hidden during raise action-bar pause when ability rows exist |
+
+**Historical matrix:** **2.3.254** `C73CA97A…` — 265/265 disposable (`matrix-summary-final.csv`).
+
+**Historical disposable matrix:** **2.3.254** 265/265 (`matrix-summary-final.csv`) — baseline for unchanged probes; see `verification-2.3.254-disposable-server.md`.
+
+**Prior frozen note superseded:** 2.3.253 was previously labeled live-only; production manual testing is on **2.3.254**.
+Overall: **INCOMPLETE** (unchanged 2026-11-23) — owner MAIN **2.3.274** does **not** close the ledger. Remaining **required non-PASS / not started**:
+
+| Gate | Status on 2.3.274 line |
+|------|-------------------------|
+| **AC-MATRIX-FINAL** | **NOT STARTED** — full 265-probe matrix not executed on 274 bytes (254 historical PASS only) |
+| **AC-CLIENT-EXTERNAL-OVERLAY** | **BLOCKED** — client readability vs disposable server probes |
+| **AC-PACK-PRODUCTION** | **BLOCKED** — full mod pack / parity outside disposable server |
+| **AC-CLIENT-BEDROCK** / **AC-LIFECYCLE-GEYSER** | **DEFERRED** |
+| **MySQL suite** (8 matrix rows) | **NOT STARTED** on 274 matrix (prior PASS on older frozen bytes) |
+| Candidate harness-only | `sidebar-mode-persist-probe` needs **two boots** in automation (manual PASS recorded); fixed `handoff-verify-probe` result filename for runner |
+
+`AC-CLIENT-EXTERNAL-OVERLAY` and **AC-PACK-PRODUCTION** remain **BLOCKED**; Bedrock/Geyser/Floodgate **deferred**; full disposable matrix **historical on 2.3.254** (`matrix-summary-final.csv`).
+
+SHA-256 GraniteSkills **2.3.254** `C73CA97AF3FBD4B6540C51EA4AC40F3C3DAEE978AEBBBF6937343A2C8CB703C3`  
+SHA-256 GraniteSkills **2.3.253** `0F96269FE0D158353F09FB7A4B7790117A4B7A1E78493926C467AC0492314439`  
+SHA-256 GraniteSkills **2.3.252** `4BFB254DC0A236C6815750C0091BD1B34E79B0D45D9038CBDAA03973747F8241`  
+SHA-256 GraniteSkills 2.3.251 (prior) `BC2754703FD09C3A498637114B8DA5A3A690CF7A53AA5227F87F06EDF8015138`  
+SHA-256 GraniteLib `8B70AF3D41CF0545DAC64EB7AF9A3410DA31F6C4BB8F5421FE9631C935A52A71`
+
+### 2.3.255 (manual playtest — grindstone dedup, overlay coexistence)
+
+| Area | Change |
+|------|--------|
+| Manual evidence | Production **2.3.254** scoped passes + failures; `manual-playtest-incorporation-2026-11-21.md` |
+| Grindstone | Single canonical default on **Forging**; `enchanting.yml` v2 drops grindstone; legacy ids `grindstone_levels` / `grindstone_level`; migration dedupes equivalents — distinct custom grindstone sources preserved |
+| Overlay | Smart timer decays during external hold; `docs/solutions/action-bar-mod-coexistence.md` (Litematica client-local limit) |
+| JAR / targeted | SHA-256 `EC386D1BDB1708D6124B7329E9F96196576A227A2FFF17782F6E5F9EC81A0530`; disposable targeted **6/6 PASS** + `GrindstoneSourceMigrationTest` |
+
+### 2.3.254 (mana cooldown cap after scaling)
+
+| Area | Change |
+|------|--------|
+| Mana reuse CD | `ManaReuseCooldown`: `min(120, base + perLevel×(level−1))`, floor at 0; bundled `mana_abilities.yml` **v6** restores **200 / −5** scaling; **file_version: 6**. |
+| Docs | `docs/solutions/mana-cooldown-120-cap.md` — production `config/graniteskills/mana_abilities.yml` patch guidance. |
+| JAR / ZIP | Skills `C73CA97AF3FBD4B6540C51EA4AC40F3C3DAEE978AEBBBF6937343A2C8CB703C3`; Review `6F41545948B6841C00C55B20684DD127D648EF612C8CC7C99F57CF27319B3EA6` |
+| Matrix | **265/265 PASS** (`matrix-summary-final.csv`); initial pass 221+42 NR+2 fail — contention; `matrix-summary-initial.csv` + `matrix-summary-retries.csv` preserved |
+| Evidence | `lib-consumer` PASS; `lifecycle-probe` PASS (serialized after matrix); see `docs/solutions/verification-2.3.254-disposable-server.md` |
+| Acceptance | **271 PASS**; open: `AC-MATRIX-FINAL` NOT STARTED, `AC-CLIENT-JAVA`, `AC-CLIENT-EXTERNAL-OVERLAY`, `AC-PACK-PRODUCTION` BLOCKED |
+
+### 2.3.253 (vein notification aggregate, flat mana CD, component tooltip wrap) — **FROZEN**
+
+| Area | Evidence |
+|------|----------|
+| Pair | Jar SHA-256 `0F96269FE0D158353F09FB7A4B7790117A4B7A1E78493926C467AC0492314439`; Review ZIP `FEC09841E2178749428C1AEA388C9EB526890449CFA1427DA67B437D8D347DD4`. |
+| Matrix | **265/265 PASS** — each row has `runtime.txt` on 2.3.253 + alpha.23 hashes. |
+| Vein notify | `vein-xp-notification-probe`: xpGained=9.0, notifySum=9.0, one notification event. |
+
+| Area | Change |
+|------|--------|
+| Vein notifications | Operation opened at snapshot (`preparePreBreakSnapshot` with plugin); all `snapIds` awards accumulate via `addXpWithoutNotification`; one `sendXpGainNotification` after settle. **`vein-xp-notification-probe` PASS.** |
+| Mana cooldown | `cooldown_per_level: 0` with `base_cooldown: 120` (flat 120s); exceptions **`sharp_hook`** 2s, **`charged_shot`** 0s (`mana_abilities.yml` `file_version: 5`). |
+| Tooltips | `FabricMenuLoreComponentWrap` preserves Adventure styles across line breaks. |
+| Matrix | **265/265 PASS** on `F:\gs-lifecycle-server\evidence\GraniteSkills-2.3.253\matrix-summary.csv` (includes `vein-xp-notification-probe`; run exit **3** = robocopy). |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.253.zip` SHA-256 `FEC09841E2178749428C1AEA388C9EB526890449CFA1427DA67B437D8D347DD4`. |
+| Acceptance | `AC-MATRIX-FINAL` **NOT STARTED** until product blockers clear (`AC-CLIENT-JAVA`, overlay, pack); matrix ≠ release sign-off (`tools/upd_acceptance_matrix.py 2.3.253`). |
+
+### 2.3.252 (Sorcery messages, mana cooldown 120s, vein boss bar, ability tooltips)
+
+| Area | Change |
+|------|--------|
+| Sorcerer localization | `abilities.sorcerer` in bundled messages + `MessageUpdates` v39; message keys use ability id key (not `graniteskills/...` path). |
+| Mana cooldown | Default `base_cooldown: 120` in bundled `mana_abilities.yml` (terraform 2s, speed_mining 0 unchanged). See `docs/solutions/sorcery-sorcerer-messages-and-2.3.252-fixes.md` for live-server edits. |
+| Vein boss bar | Multi-break operations defer XP UI and emit one aggregated boss bar / action bar notification (XP math unchanged). |
+| Ability tooltips | MiniMessage-aware word wrap; template menu shows level once (`ability_unlock_level` empty when unlocked). |
+| Matrix / Bedrock | Full disposable matrix **264/264 PASS** on **2.3.252** (`F:\gs-lifecycle-server\evidence\GraniteSkills-2.3.252\matrix-summary.csv`, ~50 min run; script exit **3** = robocopy baseline restore, not probe failure). Bedrock/Geyser still **EXCLUDED**. |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.252.zip` SHA-256 `FB9E4B507E7287611C0D1B8F6E960DEA72298CF1EDEAF7646D39DC2DCB62A073`. |
+
+### 2.3.251 (client playtest intake, overlay hold ticks, forging source dedup)
+
+| Area | Evidence |
+|------|----------|
+| Manual Java (partial) | Both toggles; Smart regen fade OK; mode + stat persistence; death/respawn; tested abilities/menus/perms; vein XP on tested ores. **Not** full ability matrix — `AC-CLIENT-JAVA` scoped PASS (`tools/upd_acceptance_251.py`). |
+| External overlay (open) | Server HUD probes retained from **2.3.250** (`action-bar-hud-probe` SHA in `evidence/GraniteSkills-2.3.250/action-bar-hud-probe/runtime.txt`; `ore-harvester-interrupted-probe` same tree). Live defect: notifications unreadable — **tick-aligned hold** + `external_overlay_hold_ticks` / `quiet_ticks`; case **`AC-CLIENT-EXTERNAL-OVERLAY` BLOCKED**. |
+| Forging sources menu | Legacy `combine_weapon` etc. deduped vs `*_per_level` (`SourceLegacyAnvilIds`, forging/enchanting `file_version: 1` migration). Movement stat ownership documented — **no default split** (`docs/solutions/movement-stat-source-ownership.md`). |
+| Bedrock / Geyser | **Deferred** from release — `AC-CLIENT-BEDROCK`, `AC-LIFECYCLE-GEYSER` → EXCLUDED BY EXISTING SCOPE. |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.251.zip` SHA-256 `E04C62AFD486F9140F62D541986213CB03E04F8237649B7D90CEA98C73028185`. Full disposable matrix **264/264 PASS** on `evidence/GraniteSkills-2.3.251/matrix-summary.csv` (inherits 2.3.247 historical console + 2.3.251 jar provenance). **2.3.250** HUD/interrupted evidence retained under `evidence/GraniteSkills-2.3.250/` (e.g. `action-bar-hud-probe/runtime.txt`, `ore-harvester-interrupted-probe/runtime.txt`). Acceptance **272 PASS**, **2 BLOCKED**, **9 EXCLUDED** (deferred Bedrock/Geyser), **`AC-MATRIX-FINAL` PASS** (release blockers only). |
+
+### 2.3.250 (vanilla overlay hold, HUD probes, OH boundaries)
+
+| Area | Evidence |
+|------|----------|
+| External lifetime | `Hud.setOverlayMessage` → `overlayMessageTime=60` (MC 26.3 sources); server gap = `VANILLA_OVERLAY_MESSAGE_TICKS` (3s). Smart tick decay runs during external. `action-bar-lifetime-probe` (injected overlay route, idle vs **hold start**), `action-bar-hud-probe` (Always/Smart active/expired/Off; timestamped `packetTrace`), `action-bar-yield-probe` (direct relay route) PASS — zero idle growth during hold including refresh ticks; post-release idle vs hold-start counts. |
+| Ore Harvester | Retains **2.3.249** activation (7.2 XP / 4 natural). `ore-harvester-partial-probe` = **isolated single ore** only. `ore-harvester-interrupted-probe` = 5-ore vein, **BEFORE cancel after 2 breaks** (3.6 XP, broken/remaining positions asserted). Other boundaries: nearby, adjacent, variety, cancel. |
+| MySQL / lifecycle / consumer | Disposable MySQL 8.4.13 on **127.0.0.1:3307**; `mysql-suite`, `mysql-migration`, `mysql-restart` PASS (restart after suite seed). `lifecycle-probe` PASS. `granitelib-consumer` `IndependentMenuConsumerTest` PASS → evidence `lib-consumer/`. |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.250.zip` SHA-256 `CD566D6AE20C84D633DCEEBD9FFF0C82496DA2AEAC8EBEF830A278D3204A81BC`. `EVIDENCE_LABELS.md`: **2.3.247** matrix historical; per-probe `runtime.txt` provenance on **2.3.250**; MySQL completed on **3307**. Acceptance **271 PASS**, **1 NOT STARTED** (`AC-MATRIX-FINAL`), **4 BLOCKED**. |
+
+### 2.3.249 (external yield hardening, attributed vein XP)
+
+| Area | Evidence |
+|------|----------|
+| External yield | No `idlePromptNow` bypass; occupancy tracked in all idle modes (monotonic gap + explicit clear). Routes: `sendOverlayMessage`, `ClientboundSetActionBarTextPacket`, overlay `ClientboundSystemChatPacket` via `ServerCommonPacketListenerImpl.send`. `action-bar-mode-external-probe` PASS (Off→Always/Smart during external); `action-bar-yield-probe` PASS (gap + clear relay). **Toggle cycle unchanged** (`abtoggle-probe` PASS). |
+| Vein XP | Player-attributed breaks only (`onPlayerBlockBroken`); `wasPlaced` frozen at snapshot; terminal placed reject across retries. Ordinary mining skips BFS without adjacent same-type. `xp-multiblock-probe`, `xp-multiblock-placed-retry-probe` PASS. `ore-harvester-vein-probe` PASS (**per-block destroy**, labeled). **OH integration:** `triggerBlockBreakEventPerHarvestedOre=true` (jar + `oreharvester.json`); Collective `FabricEventTriggerHelper` → Fabric `PlayerBlockBreakEvents` per ore. `ore-harvester-activation-probe` PASS (4×1.8 XP, 5 AFTER, placed broken by OH, no extra XP). `ore-harvester-adjacent-probe` PASS (two players, 5.4 each). **Prod requirement:** enable per-ore break events on 26.3 OH; 1.21.7 pack json5 lacks the key — verify after upgrade. |
+| Action bar lifetime | 1.2s monotonic gap (config fallback, not client-measured fade). `action-bar-lifetime-probe`, `action-bar-mode-external-probe`, `action-bar-yield-probe` PASS; Smart timer unchanged during external; Off occupancy tracked. **Client fade** still pending. |
+| Cleanup | `purgeStaleState` + `clearPlayer`; map trim at 4096 entries. |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.249.zip` SHA-256 `D88F3B89831C513E73B9BA567B825EFBF948D07AED0B636A66C75D4D901EE1B0` (`tools/make_review_bundle.py 2.3.249 0.2.0-alpha.23`). `EVIDENCE_LABELS.md` in bundle marks **2.3.247** full-matrix console as historical; `matrix-249-slice-console.txt` = current-pair hardening slice. Acceptance: **261 PASS**, **11 NOT STARTED** (8 MySQL + consumer/lifecycle HUD + `AC-MATRIX-FINAL`), **4 BLOCKED** (client/pack/Geyser). |
+
+### 2.3.248 (vein XP, action-bar cycle, external overlay yield)
+
+| Area | Evidence |
+|------|----------|
+| Vein / multi-break XP | Pre-break neighbour snapshot (`PlayerBlockBreakEvents.BEFORE`), settle retries, per-block multipliers, origin dedupe. `xp-multiblock-probe` PASS; with **Ore Harvester 26.3.0-2.2** + **Collective 8.87** installed, `ore-harvester-vein-probe` PASS (5-block OH vein list, 7.2 mining XP for 4 natural iron ore, 1 player-placed skipped). Headless single `destroyBlock` does not run full OH vein harvest — **in-game sneak vein on production still PENDING client check**. `docs/solutions/vein-xp-pre-break-snapshot.md`. |
+| `/toggle` / `/abtoggle` cycle | Smart → Always → Off → Smart; bare toggle uses mode-specific confirmations. `abtoggle-probe` PASS. |
+| Idle HP/mana yields to external overlays | `ServerPlayerOverlayYieldMixin` + `FabricActionBarOverlayContext`; gap-based expiry (`EXTERNAL_OVERLAY_GAP_MS` 1200). No empty clear packets. `action-bar-yield-probe` PASS. |
+| Prior 2.3.247 playtest fixes | Unchanged (join refresh, jump XP, skills v2, menus, etc.). |
+
+Prior freeze (superseded): 2.3.247 + alpha.23 — see section 2.3.247 below; 2.3.244 + alpha.21 — see section 2.3.243–2.3.244 below.
 
 Worktree `0c204cb8` on `cursor/feature-restoration-26-3-65b4` (uncommitted). Rebuild: `gradlew -PfabricOnly=true :fabric:build :granitelib-fabric:jar -x test`. A clean build from the review ZIP source reproduces all three hashes (`source-rebuild-check.txt`).
 
 Review ZIP: `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.244.zip` SHA-256 `26DFAEDCCD3614C3A989685669EDBE52FBC0B3F42A31BE3925845D6855069BA1` (built by `tools/make_review_bundle.py 2.3.244 0.2.0-alpha.21`; this ledger line was added after the ZIP was built).
+
+### 2.3.247 (playtest fixes, targeted validation, matrix rerun)
+
+| Area | Evidence |
+|------|----------|
+| Rejoin / respawn max HP | `join-refresh-probe` PASS on 2.3.247 |
+| `skills.yml` v1→v2 merge (11 skills + custom farming title, mining disabled) | `skills-config-merge-probe` PASS |
+| Jump XP interval + motion path + stat dedup | `jump-xp-event-probe`, `jump-xp-motion-probe` PASS |
+| Item give / overflow / bad keys | `item-give-cmd-probe` PASS |
+| Inventory Management-style extraction (alpha.23 display lock) | `menu-extmod-probe` PASS |
+| Gradle | `granitelib-consumer` depends on `:granitelib-fabric:jar`; `gradlew test` succeeds with fabricOnly |
+| Damage holograms scope | `docs/solutions/damage-holograms-fabric-scope.md` + `PARITY_BACKLOG.md` (Bukkit hooks + wiki; config-only on Fabric) |
+| Client retest script | `fabric/PLAYTEST_WALKTHROUGH_2.3.247.md` |
+| Full matrix | **248/251** probes PASS on `matrix-summary.csv` (rebuilt from `matrix-247-rerun-console.txt`). **3 NO_RESULT:** `mysql-suite`, `mysql-restart`, `mysql-migration` — MySQL not listening on **127.0.0.1:3307** on this host (same prepare as 2.3.244; start local MySQL then rerun those three). |
+| Review ZIP | `F:\FabricAuraSkills\fabric\GraniteSkills_Review_2.3.247.zip` SHA-256 `FCBEA1482FC337C597E3E42B45FEADCA7DF7722BE4B9F07F631B4FC82931D1FA` |
+| Acceptance | `upd_acceptance_matrix.py 2.3.247` → **263 PASS**, **9 NOT STARTED** (8 MySQL + `AC-MATRIX-FINAL`), **4 BLOCKED** (client/Bedrock/pack/Geyser path), overall **INCOMPLETE** |
 
 ### 2.3.243–2.3.244 (review T1–T4, full rerun)
 

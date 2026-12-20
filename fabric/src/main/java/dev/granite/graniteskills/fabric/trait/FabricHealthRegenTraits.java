@@ -39,6 +39,9 @@ public final class FabricHealthRegenTraits implements FabricTraitHandler {
     }
 
     public void tickPlayer(ServerPlayer player) {
+        if (!player.isAlive() || player.isDeadOrDying() || player.getHealth() <= 0f) {
+            return;
+        }
         User user = plugin.getUserManager().getUser(player.getUUID());
         if (user == null || !(player.level() instanceof ServerLevel)) {
             return;
@@ -54,6 +57,9 @@ public final class FabricHealthRegenTraits implements FabricTraitHandler {
     }
 
     private static void heal(ServerPlayer player, double bonus) {
+        if (!player.isAlive() || player.isDeadOrDying() || player.getHealth() <= 0f) {
+            return;
+        }
         if (bonus <= 0.0 || player.getHealth() >= player.getMaxHealth()) {
             return;
         }

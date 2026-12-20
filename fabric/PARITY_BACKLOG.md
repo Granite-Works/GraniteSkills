@@ -1,62 +1,59 @@
-# Fabric GraniteSkills — parity backlog (phase B)
+# Fabric Granite Skills — remaining parity backlog
 
-For the **full handoff** (product goals, deployment assumptions, bootstrap order, Gradle `fabricOnly`, fishing mixin details, file index, and phased roadmap), see **`FABRIC_PORT_HANDOFF.md`** in the repository root.
+This file tracks Paper/plugin behavior that is still missing, thinner, or intentionally out of scope on Fabric. It is **not** a claim that the Fabric core is unfinished.
 
-The completion status for 26.3 is `fabric/FULL_COMPLETION_LEDGER.md`. This file is historical. Do not treat the core as finished because a bullet here once said so. `fabric/MENU_AND_COMMANDS_PORT.md` Path A (a second Slate module) is superseded: GraniteLib is the menu framework.
+Current architecture: Minecraft **26.3**, Java **25**, Loader **0.20.1**, Fabric API **0.166.2+26.3**, menus via **GraniteLib**. See `FABRIC_PORT_HANDOFF.md` and `fabric/FULL_COMPLETION_LEDGER.md`.
 
-This document tracks Paper/plugin behavior that is intentionally **not** implemented on Fabric, or differs enough that server configs may need adjustment. **Third-party parity** (WorldGuard, Mythic, jobs, …) is **optional** unless a named deployment needs it.
+The whole-product ledger remains **INCOMPLETE**. Do not treat this backlog as a release sign-off.
 
-## Integrations (Paper soft-dependencies)
+## Already implemented on Fabric
 
-- **WorldGuard / regions** — no region flags or placed-block tracking; `check_replace` and similar behaviors from Paper are not replicated.
-- **Vault / economy hooks** — `EconomyHook` is never registered; jobs income and economy-tied rewards need a Fabric-specific hook later.
-- **PlaceholderAPI** — not applicable on Fabric as-is.
-- **LuckPerms / permissions** — **`fabric-permissions-api` is bundled (JiJ).** `FabricUser` uses `Permissions.check` (skill nodes `graniteskills.skill.<name>` default **allow** if unset; arbitrary permission strings default **deny** if unset). **`/graniteskills version|skills`** use `graniteskills.command.version` / `graniteskills.command.skills` (default **allow** if unset). For production, install **LuckPerms Fabric** (or another provider) to manage nodes.
-- **ProtocolLib** — no protocol-level action bar overrides.
-- **MythicMobs, Slimefun, Towny, Nexo, hologram plugins** — not integrated (defer unless needed).
+These items used to be listed as missing or stubbed. Live code now has them:
 
-## Anti-exploit / balance
+- **Menus:** GraniteLib `GraniteLoadedMenuRegistry` through `FabricGraniteLibMenuBridge`. Built-in skills/stats/sources/abilities/leaderboard/claim menus. `FabricMenuHelper` resolves menu templates.
+- **Commands:** full Brigadier suite rooted at `/graniteskills`, `/skills`, `/sk`, `/skill`, plus stats, menus, sources, storage, backup, preset, profile, transfer, mana, skill level, diagnostics, and per-skill shortcuts.
+- **Traits:** `FabricTraitManager` registers trait implementations.
+- **Passive abilities:** `FabricAbilityManager`.
+- **Mana abilities:** Terraform, Charged Shot, timer abilities, Absorption, Replenish, Speed Mine, Treecapitator, Lightning Blade, Sharp Hook.
+- **Loot:** `FabricLootManager` is a real loot manager.
+- **Placed-block tracking:** `FabricPlacedBlocks` is used by block break, multi-break, Treecapitator, and related `check_replace` attribution.
+- **Items/modifiers:** `FabricItemRegistry` and `FabricModifierManager` exist. Paper NBT parity is still incomplete in places.
+- **Boss bar / sidebar / action bar:** `FabricBossBarManager`, `FabricSidebarLifecycle`, and action-bar idle modes are present.
+- **Permissions:** `fabric-permissions-api` is bundled.
 
-- **Exploit resistance** for supported XP sources should be tracked alongside feature parity (farming loops, spawner/tagging, stat/jump/damage spam, fishing automation). Fabric polls the same check types as Paper (`block_a` through `fishing_a`) from `FabricAntiAfkManager` before XP is granted. `check_replace` / placed-block tracking is still absent.
+## Integrations still out of Fabric scope
 
-## Menus and UI
+- **WorldGuard / regions** — no region-flag integration.
+- **Vault / economy hooks** — no Fabric economy provider.
+- **PlaceholderAPI** — not applicable; menu placeholders are expanded locally.
+- **LuckPerms** — optional production permission provider; not required for default skill XP nodes.
+- **ProtocolLib** — no protocol-level overrides.
+- **MythicMobs, Slimefun, Towny, Nexo, hologram plugins** — not integrated. Damage-hologram config keys exist without a Fabric runtime hook.
 
-- **Slate / inventory menus** — **In progress (Path A):** full **Slate** port to Fabric + Paper-parity **command tree**; see **`fabric/MENU_AND_COMMANDS_PORT.md`**. Until shipped, `FabricMenuHelper` remains a stub.
-- **Boss bar XP** — `FabricBossBarManager` shows the configured single bar (color, progress, stay time). Per-skill mode, income formatting beyond the message placeholders, and Adventure boss-bar audiences are not ported. Action bar / title behavior is still thinner than Paper.
+## Remaining gameplay / parity gaps
 
-## Gameplay / sources
-
-- **Block XP `states` on break** — `FabricBlockBreakHandler` + `FabricBlockStateMatcher` match YAML state maps, **`getBlocksBroken`** tall-plant multipliers, **`age` / `pickles`**, and **gathering-luck** after XP (`FabricBlockLevelerHelper`, `FabricInteractGatheringLuck`). **`INTERACT` / `COLLECT`** — `FabricBlockInteractHandler` (`UseBlockCallback`): same multipliers/luck; COLLECT item rules mirror Paper (shears / bottle / bucket on hive, nest, leveled cauldrons). Still not ported: Bukkit block metadata skips (`fertilized`, `filledManually`) and cauldron `filledManually` clearing.
-- **Placed-block exclusion (`check_replace`)** — not implemented without a region/placement tracker.
-- **Entity death XP** — only **player-as-killer** + `DEATH` + `PLAYER` damager sources; **spawner_multiplier** is applied via `FabricSpawnerMobTracker` (no MythicMobs).
-- **Damage / defense / agility fall** — `DamageXpSource` is handled via `ServerLivingEntityEvents.AFTER_DAMAGE` (Minecraft damage types mapped to Bukkit-style `DamageCause`). Cooldowns, damager filters, shield blocking option, defense min/max, **mustSurvive**, and **no debuff** for splash **and lingering clouds** are mirrored; edge cases vs Paper may remain.
-- **Entity `DAMAGE` trigger** — Fabric awards XP for player melee/projectile hits; **spawner_multiplier** applies. **Bleed DoT** is attributed to the bleed applier via `FabricBleedListener` ThreadLocal for generic damage XP (no NBT persistence across restarts).
-- **Statistic sources** — `FabricStatisticXpHandler` supports **`Stats.CUSTOM`** ids (e.g. `walk_one_cm`) and typed keys **`mined/<block>`**, **`used/<item>`**, **`broken/<item>`**, **`picked_up/<item>`**, **`custom/<id>`** (registry ids or `minecraft:` paths). Mob-kills / damage-dealt style stats are not mapped yet.
-- **Jumping** — tick-based jump detection mirrors Paper’s velocity checks; edge cases may differ from `PlayerMoveEvent`.
-- **Fishing** — mixin on `FishingHook#retrieve` awards XP when `Stats.FISH_CAUGHT` increments; matches `sources/fishing.yml` by **material**, **fishing_junk** / **fishing_treasure** category, item meta, and **`loot_pool`**. `FabricFishingLootHandler` rolls item, command, and entity loot (entity entries spawn at the bobber). Open-water checks follow the loot option when configured.
-- **Other levelers** — **on Fabric:** item consume, potion splash, anvil, **grindstone** (`ScreenHandlerGrindstoneXpMixin` on `ScreenHandler.onSlotClick`, grindstone-only); **enchanting table** (`EnchantmentScreenHandlerMixin` → `FabricEnchantingXpHandler`); **brewing** **`BREW`** / **`TAKEOUT`** (see above + `FabricBrewingOwnerTracker`). **Mana abilities** registered in `FabricManaAbilityManager`: **Terraform**, **Charged Shot**, `FabricTimerCountdown`, **Absorption**, **Replenish**, **Speed Mine**, **Treecapitator**, **Lightning Blade**, **Sharp Hook** (see mixin / handler Javadoc). **`ignore_interact`:** `FabricManaAbilityItemTags` (`PublicBukkitValues` byte/int). No Bukkit `ManaAbilityActivateEvent` API on Fabric.
-
-## Worlds and dimensions
-
-- **World names** — `FabricUser.worldNameCompat` maps the overworld registry key to the string `world` for `blocked_worlds` / `disabled_worlds` in `config.yml`. Other dimensions use their registry path (e.g. `the_nether`). This may still differ from Paper world folder names on some hosts.
-
-## Items and NBT
-
-- **Custom items, modifiers, requirements on items/armor** — `FabricItemRegistryStub` and `FabricModifierManager` are no-ops; Paper NBT/item pipeline is not ported.
-
-## Commands
-
-- **ACF / full Paper `/skills` command tree** — not ported. Fabric exposes **`/graniteskills version`**, **`/graniteskills skills`**, **`/graniteskills reload`** (config + YAML data + online trait refresh), and **`/graniteskills save`** (flush loaded profiles). Grant **`graniteskills.command.reload`** / **`graniteskills.command.save`** in LuckPerms (default **deny**).
+- **Bukkit block metadata** such as `fertilized` / `filledManually` may still differ from Paper.
+- **World names** — overworld maps to `world`; other dimensions use registry paths. Host folder names can still differ from Paper.
+- **Item/NBT** — Fabric item registry and modifiers are live, but full Paper NBT/item-pipeline parity is not complete.
+- **Statistic sources** — custom and typed keys are supported; some mob-kill / damage-dealt style stats may still be unmapped.
+- **Jumping / damage edge cases** — handlers exist; Paper event parity is not exact.
+- **Geyser / Floodgate / Bedrock** — ledger still lists these as blocked or deferred.
+- **Production mod-pack acceptance** — still an open ledger item.
 
 ## API surface
 
-- **`GraniteSkillsBukkit` / `api-bukkit`** — not registered on Fabric; Bukkit events are not fired. Granitelib and other Fabric mods listen through `dev.granite.graniteskills.fabric.FabricSkillsListeners` (user load, skill level-up, XP gain). Mod id, packages, `config/graniteskills`, permission nodes, and NBT roots stay `graniteskills` / `GraniteSkills`.
+`GraniteSkillsBukkit` / `api-bukkit` are not registered on Fabric. Bukkit events are not fired. Other Fabric mods listen through `dev.granite.graniteskills.fabric.FabricSkillsListeners`.
+
+Mod id, packages, `config/graniteskills`, permission nodes, and NBT roots stay `graniteskills` / `GraniteSkills`.
 
 ## Build note
 
-- **Fabric-only** (skips Bukkit / Shadow / Paper toolchain — faster and avoids configuring broken plugin classpath):  
-  **`./gradlew -PfabricOnly=true :fabric:compileJava`** or **`./gradlew -PfabricOnly=true :fabric:build`**.  
-  `run-fabric-compile.cmd` passes `-PfabricOnly=true` and sets `GRADLE_USER_HOME` to `D:\gradle` when you use that layout.
-- **Full multiplatform** (default `settings.gradle.kts`): **`./gradlew :fabric:build`** — includes `bukkit` and `api-bukkit`.
-- The `fabric` module uses Fabric Loom **1.20.0-alpha.31** for Minecraft **26.3** (unobfuscated Mojang names, Java 25). Set `fabric.loom.disableObfuscation=true`.
-- If Gradle fails with **`ExternalDependencyInstrumentingArtifactTransform`** / **`Failed to create Jar file ... instrumented-`**, run **`fix-gradle-transforms-cache.cmd`** from the repo root (or delete `%USERPROFILE%\.gradle\caches\8.14.2\transforms` yourself), then rebuild.
+Fabric-only:
+
+```bat
+.\gradlew.bat -PfabricOnly=true :fabric:build
+```
+
+GraniteLib is an external jar from [Granite-Works/Granite-Library](https://github.com/Granite-Works/Granite-Library). `-PfabricOnly=true` loads `api`, `common`, and `fabric` only.
+
+Full multi-project build still includes `bukkit` and `api-bukkit`.

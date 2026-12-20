@@ -70,6 +70,8 @@ public final class FabricCommandPermissions {
 
     public static final String XP_REMOVE = "graniteskills.command.xp.remove";
     public static final String XP_DIAG = "graniteskills.command.xpdiag";
+    public static final String RESPAWN_DIAG = "graniteskills.command.respawndiag";
+    public static final String SESSION_DIAG = "graniteskills.command.gsdiag";
 
     /**
      * Read-only: {@code /skilllevel view <player> <skill>} — not a separate Bukkit node; use a

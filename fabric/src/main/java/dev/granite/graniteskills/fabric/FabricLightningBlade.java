@@ -5,6 +5,7 @@ import dev.granite.graniteskills.api.mana.ManaAbility;
 import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.mana.ManaAbilityData;
+import dev.granite.graniteskills.common.mana.ManaAbilityLifecycle;
 import dev.granite.graniteskills.common.message.type.ManaAbilityMessage;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.common.util.text.TextUtil;
@@ -152,7 +153,7 @@ public final class FabricLightningBlade {
             return;
         }
         if (data.getCooldown() == 0) {
-            data.setReady(true);
+            ManaAbilityLifecycle.markReady(data, user, plugin);
             plugin.getAbilityManager().sendAbilityMessage(user, plugin.getMsg(ManaAbilityMessage.LIGHTNING_BLADE_RAISE, locale));
             scheduleUnready(plugin, player, locale, data);
         } else {
@@ -174,7 +175,7 @@ public final class FabricLightningBlade {
             User user = plugin.getUserManager().getUser(player.getUUID());
             ManaAbilityData d = user.getManaAbilityData(MANA);
             if (!d.isActivated() && d.isReady()) {
-                d.setReady(false);
+                ManaAbilityLifecycle.clearReady(d);
                 plugin.getAbilityManager().sendAbilityMessage(user, plugin.getMsg(ManaAbilityMessage.LIGHTNING_BLADE_LOWER, locale));
             }
         }, readyDurationTicks * 50L, TimeUnit.MILLISECONDS);
@@ -224,7 +225,7 @@ public final class FabricLightningBlade {
             return false;
         }
 
-        data.setActivated(true);
+        data.beginActive(durationTicks);
         applyAttackSpeedModifier(player, user);
         if (player.level() instanceof ServerLevel soundWorld) {
             soundWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -274,8 +275,8 @@ public final class FabricLightningBlade {
         if (!data.isActivated()) {
             return;
         }
-        data.setActivated(false);
-        data.setReady(false);
+        data.endActive();
+        ManaAbilityLifecycle.clearReady(data);
         data.setCooldown((int) MANA.getCooldown(user.getManaAbilityLevel(MANA)) * 20);
         removeAttackSpeedModifier(player);
         user.sendMessage(plugin.getMsg(ManaAbilityMessage.LIGHTNING_BLADE_END, user.getLocale()));

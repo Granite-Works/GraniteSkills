@@ -48,6 +48,9 @@ public final class FabricBossBarManager {
 
     public void send(User user, Skill skill, double currentXp, double levelXp, double xpGained, int level,
             boolean maxed, double income) {
+        if (xpGained > 0.0) {
+            FabricXpNotificationCapture.record(user.getUuid(), xpGained);
+        }
         if (!plugin.configBoolean(Option.BOSS_BAR_ENABLED)) {
             return;
         }

@@ -7,10 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ActionBarIdleModeTest {
 
     @Test
-    void toggleHidesAnyVisibleModeAndRestoresSmart() {
-        assertEquals(ActionBarIdleMode.OFF, ActionBarIdleMode.SMART.toggled());
+    void bareToggleCyclesSmartAlwaysOff() {
+        assertEquals(ActionBarIdleMode.ALWAYS, ActionBarIdleMode.SMART.toggled());
         assertEquals(ActionBarIdleMode.OFF, ActionBarIdleMode.ALWAYS.toggled());
         assertEquals(ActionBarIdleMode.SMART, ActionBarIdleMode.OFF.toggled());
+        ActionBarIdleMode mode = ActionBarIdleMode.SMART;
+        mode = mode.toggled();
+        assertEquals(ActionBarIdleMode.ALWAYS, mode);
+        mode = mode.toggled();
+        assertEquals(ActionBarIdleMode.OFF, mode);
+        mode = mode.toggled();
+        assertEquals(ActionBarIdleMode.SMART, mode);
     }
 
     @Test

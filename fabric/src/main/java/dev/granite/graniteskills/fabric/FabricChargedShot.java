@@ -6,6 +6,7 @@ import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.ability.AbilityData;
 import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.mana.ManaAbilityData;
+import dev.granite.graniteskills.common.mana.ManaAbilityLifecycle;
 import dev.granite.graniteskills.common.message.type.ManaAbilityMessage;
 import dev.granite.graniteskills.common.scheduler.TaskRunnable;
 import dev.granite.graniteskills.common.user.User;
@@ -157,7 +158,7 @@ public final class FabricChargedShot {
             return;
         }
 
-        data.setActivated(true);
+        data.beginActive(0);
         double manaConsumed = plugin.configBoolean(Option.MANA_ENABLED) ? manaCost : 0.0;
         double damagePercent = manaConsumed * MANA.getValue(user.getManaAbilityLevel(MANA));
         double multiplier = 1.0 + damagePercent / 100.0;
@@ -191,8 +192,8 @@ public final class FabricChargedShot {
     }
 
     private static void finishImmediateActivation(User user, ManaAbilityData data) {
-        data.setActivated(false);
-        data.setReady(false);
+        data.endActive();
+        ManaAbilityLifecycle.clearReady(data);
         data.setCooldown((int) MANA.getCooldown(user.getManaAbilityLevel(MANA)) * 20);
     }
 

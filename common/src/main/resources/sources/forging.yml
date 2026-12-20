@@ -1,3 +1,4 @@
+file_version: 2
 sources:
   combine_books_per_level:
     type: anvil

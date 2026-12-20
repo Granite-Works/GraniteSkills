@@ -1,3 +1,4 @@
+file_version: 2
 default:
   menu_item:
     flags:
@@ -79,10 +80,3 @@ sources:
       flags:
         - hide_attributes
     unit: '{sources.units.combine_level}'
-  grindstone_per_level:
-    type: grindstone
-    multiplier: '{total_level}'
-    xp: 36
-    menu_item:
-      material: grindstone
-    unit: '{sources.units.grindstone_level}'

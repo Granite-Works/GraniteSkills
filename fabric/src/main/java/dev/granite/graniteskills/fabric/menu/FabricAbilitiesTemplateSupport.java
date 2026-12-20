@@ -355,12 +355,7 @@ public final class FabricAbilitiesTemplateSupport {
                             msg.getSkillDisplayName(skill, lo, true))
                     .getString();
         }
-        if (!FabricAbilitiesMenuGui.isAbilityNotMaxed(user, ability)) {
-            return FabricGraniteText.key("graniteskills.granite.menu.abilities_maxed").getString();
-        }
-        return FabricGraniteText.key(
-                        "graniteskills.granite.menu.abilities_state_level", RomanNumber.toRoman(lvl, plugin))
-                .getString();
+        return "";
     }
 
     private static String passiveDescriptionPlain(

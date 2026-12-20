@@ -1,9 +1,9 @@
 # +----------------------------------------------------------------------------+ #
 # |                           Granite Skills Main Config                       | #
-# |  Fork of AuraSkills by Archyx (https://github.com/Archy-X/AuraSkills)      | #
-# |  Modified 2026 — Fabric port. GPL-3.0.                                     | #
-# |      Source: https://github.com/Discount152/FabricAuraSkills               | #
-# |      Guide:  https://github.com/Discount152/FabricAuraSkills/tree/main/wiki | #
+# |  Granite Works — GPL-3.0. Fork of AuraSkills by Archyx                     | #
+# |  (https://github.com/Archy-X/AuraSkills). Modified 2026.                   | #
+# |      Source: https://github.com/Granite-Works/GraniteSkills                | #
+# |      Guide:  https://github.com/Granite-Works/GraniteSkills/tree/main/wiki | #
 # +----------------------------------------------------------------------------+ #
 
 sql:
@@ -68,6 +68,10 @@ action_bar:
   xp: false
   maxed: false
   update_period: 5
+  # Vanilla Java overlay fade uses 60 client ticks; mods do not declare hold on the wire.
+  external_overlay_hold_ticks: 60
+  # Optional cushion before Granite idle resumes (try 15–25 if notifications are hard to read).
+  external_overlay_quiet_ticks: 0
   round_xp: false
   placeholder_api: true
   use_suffix: true

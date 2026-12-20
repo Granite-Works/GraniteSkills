@@ -7,9 +7,7 @@ import com.archyx.polyglot.config.PolyglotConfig;
 import com.archyx.polyglot.config.PolyglotConfigBuilder;
 import com.archyx.polyglot.lang.LangMessages;
 import com.archyx.polyglot.lang.MessageManager;
-import dev.granite.graniteskills.api.ability.Abilities;
 import dev.granite.graniteskills.api.ability.Ability;
-import dev.granite.graniteskills.api.mana.ManaAbilities;
 import dev.granite.graniteskills.api.mana.ManaAbility;
 import dev.granite.graniteskills.api.skill.Skill;
 import dev.granite.graniteskills.api.skill.Skills;
@@ -191,7 +189,7 @@ public abstract class MessageProvider implements PolyglotProvider {
     }
 
     public String getAbilityDisplayName(Ability ability, Locale locale, boolean formatted) {
-        String key = ability instanceof Abilities ? ability.getId().getKey() : ability.getId().toString();
+        String key = abilityMessageKey(ability);
         MessageKey msgKey = MessageKey.of("abilities." + key + ".name");
         if (formatted) {
             return get(msgKey, locale);
@@ -201,7 +199,7 @@ public abstract class MessageProvider implements PolyglotProvider {
     }
 
     public String getAbilityDescription(Ability ability, Locale locale, boolean formatted) {
-        String key = ability instanceof Abilities ? ability.getId().getKey() : ability.getId().toString();
+        String key = abilityMessageKey(ability);
         MessageKey msgKey = MessageKey.of("abilities." + key + ".desc");
         if (formatted) {
             return get(msgKey, locale);
@@ -211,7 +209,7 @@ public abstract class MessageProvider implements PolyglotProvider {
     }
 
     public String getAbilityInfo(Ability ability, Locale locale, boolean formatted) {
-        String key = ability instanceof Abilities ? ability.getId().getKey() : ability.getId().toString();
+        String key = abilityMessageKey(ability);
         MessageKey msgKey = MessageKey.of("abilities." + key + ".info");
         if (formatted) {
             return get(msgKey, locale);
@@ -220,8 +218,16 @@ public abstract class MessageProvider implements PolyglotProvider {
         }
     }
 
+    private static String abilityMessageKey(Ability ability) {
+        return ability.getId().getKey();
+    }
+
+    private static String manaAbilityMessageKey(ManaAbility ability) {
+        return ability.getId().getKey();
+    }
+
     public String getManaAbilityDisplayName(ManaAbility ability, Locale locale, boolean formatted) {
-        String key = ability instanceof ManaAbilities ? ability.getId().getKey() : ability.getId().toString();
+        String key = manaAbilityMessageKey(ability);
         MessageKey msgKey = MessageKey.of("mana_abilities." + key + ".name");
         if (formatted) {
             return get(msgKey, locale);
@@ -231,7 +237,7 @@ public abstract class MessageProvider implements PolyglotProvider {
     }
 
     public String getManaAbilityDescription(ManaAbility ability, Locale locale, boolean formatted) {
-        String key = ability instanceof ManaAbilities ? ability.getId().getKey() : ability.getId().toString();
+        String key = manaAbilityMessageKey(ability);
         MessageKey msgKey = MessageKey.of("mana_abilities." + key + ".desc");
         if (formatted) {
             return get(msgKey, locale);

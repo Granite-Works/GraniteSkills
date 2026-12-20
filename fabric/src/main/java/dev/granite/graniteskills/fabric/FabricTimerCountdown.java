@@ -47,6 +47,26 @@ public final class FabricTimerCountdown {
     private void countCooldown() {
         for (User user : plugin.getUserManager().getOnlineUsers()) {
             for (ManaAbilityData data : user.getManaAbilityDataMap().values()) {
+                if (data.isReady() && data.getReadyTicksRemaining() > 0) {
+                    int ready = data.getReadyTicksRemaining();
+                    if (ready > cooldownStep) {
+                        data.setReadyTicksRemaining(ready - cooldownStep);
+                    } else {
+                        data.setReadyTicksRemaining(0);
+                        if (!data.isActivated()) {
+                            data.setReady(false);
+                            plugin.getUiProvider().getActionBarManager().refreshIdleSidebar(user);
+                        }
+                    }
+                }
+                if (data.isActivated() && data.getActiveTicksRemaining() > 0) {
+                    int active = data.getActiveTicksRemaining();
+                    if (active > cooldownStep) {
+                        data.setActiveTicksRemaining(active - cooldownStep);
+                    } else {
+                        data.setActiveTicksRemaining(0);
+                    }
+                }
                 int cooldown = data.getCooldown();
                 if (cooldown > cooldownStep) {
                     data.setCooldown(cooldown - cooldownStep);

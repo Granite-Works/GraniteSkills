@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CropBlockGrowthMixin {
 
     @Unique
-    private int graniteskills$ageBeforeGrowth;
+    private int graniteskillsAgeBeforeGrowth;
 
     @Inject(method = "growCrops", at = @At("RETURN"))
     private void graniteskills$growthAura(Level level, BlockPos pos, BlockState state, CallbackInfo ci) {
@@ -26,13 +26,13 @@ public abstract class CropBlockGrowthMixin {
 
     @Inject(method = "randomTick", at = @At("HEAD"))
     private void graniteskills$captureAge(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        graniteskills$ageBeforeGrowth = ((CropBlock) (Object) this).getAge(state);
+        graniteskillsAgeBeforeGrowth = ((CropBlock) (Object) this).getAge(state);
     }
 
     @Inject(method = "randomTick", at = @At("RETURN"))
     private void graniteskills$growthAuraRandomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         BlockState now = level.getBlockState(pos);
-        if (!(now.getBlock() instanceof CropBlock crop) || crop.getAge(now) <= graniteskills$ageBeforeGrowth) {
+        if (!(now.getBlock() instanceof CropBlock crop) || crop.getAge(now) <= graniteskillsAgeBeforeGrowth) {
             return;
         }
         FabricFarmingAbilities.onCropGrown(level, pos);

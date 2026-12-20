@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /**
- * How the health/mana idle action bar is shown.
+ * How the compact Granite sidebar (health/mana) is shown. {@code /toggle} and {@code /abtoggle}.
  */
 public enum ActionBarIdleMode {
     /** Show only in short windows on relevant change, then stop sending packets. */
@@ -36,9 +36,13 @@ public enum ActionBarIdleMode {
         };
     }
 
-    /** Bare {@code /toggle}: hides the idle line, or restores the default Smart mode when hidden. */
+    /** Bare {@code /toggle} and {@code /abtoggle}: Smart → Always → Off → Smart. */
     public @NotNull ActionBarIdleMode toggled() {
-        return this == OFF ? SMART : OFF;
+        return switch (this) {
+            case SMART -> ALWAYS;
+            case ALWAYS -> OFF;
+            case OFF -> SMART;
+        };
     }
 
     public static @NotNull ActionBarLoadResolution resolveOnLoad(
