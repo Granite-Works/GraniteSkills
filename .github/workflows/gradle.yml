@@ -24,7 +24,9 @@ jobs:
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
       - name: Build GraniteLib
         working-directory: .granitelib
-        run: ./gradlew build --refresh-dependencies
+        # Only the library jar. granitelib-consumer asserts its classpath has no
+        # "graniteskills", which the GraniteSkills checkout path always contains.
+        run: ./gradlew :granitelib-fabric:build --refresh-dependencies
       - name: Build with Gradle
         run: |
           LIB_VER=$(grep '^granitelibVersion=' gradle.properties | cut -d= -f2 | tr -d '\r')

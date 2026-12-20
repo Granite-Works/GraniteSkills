@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDE_PREFIXES = ("fabric/logs/", "graphify-out/")
+EXCLUDE_PREFIXES = ("fabric/logs/",)
 
 
 def git(*args: str) -> str:

@@ -1,6 +1,9 @@
 # Local tooling / logs (do not publish)
 .cursor/
 /*.log
+fabric/logs/
+# Machine-specific disposable-server verification runners
+tools/*.ps1
 
 # User-specific stuff
 .idea/
