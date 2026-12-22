@@ -161,7 +161,10 @@ class PerformanceWorkloadTest {
             while (saves < PerformanceWorkload.SAVES_DURING_XP || !savedHalfway.get()) {
                 harness.storage.saveSafely(user);
                 saves++;
-                double xp = user.getSkillXp(Skills.FARMING);
+                // Judge the snapshot that was written, not a later read: the game thread can reach
+                // halfway between the save and a re-read, leaving no halfway snapshot on record.
+                List<Double> written = harness.storage.snapshots.getOrDefault(user.getUuid(), List.of());
+                double xp = written.isEmpty() ? 0 : written.get(written.size() - 1);
                 if (halfway.get() && xp >= PerformanceWorkload.EXPECTED_XP / 2.0 && xp < PerformanceWorkload.EXPECTED_XP) {
                     savedHalfway.set(true);
                 }
