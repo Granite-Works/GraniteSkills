@@ -14,16 +14,15 @@
 | `level_progression` | From skill card | Rewards claimable; locked/unlocked states; mana/ability nodes |
 | `sources` | Per skill | Lists sources; sort if offered; paging |
 | `abilities` | Per skill | Passive + mana abilities; descriptions with placeholders |
-| `leaderboard` | Hub / `openmenu` | Modes (skill / average / power); paging (heads optional gap) |
+| `leaderboard` | Hub / `openmenu` | Modes (skill / average / power); paging; **player heads** on rows |
 | `unclaimed_items` | `/claimitems` | Claim / claim all |
 
 ## Known gaps (from `PARITY_MATRIX.md` P3)
 
 1. `/skills openmenu` — Paper opens any registered Slate id; Fabric built-in ids only.
 2. `sources` — no Slate `sorter` / `use_track` / mid-session reload.
-3. `leaderboard` — no player heads on Fabric (extra modes are QoL).
-4. Row 26 — some menu strings still English literals in code for non-`en` locales.
-5. Skill/stats hub layout differs; **info** on cards must match Paper.
+3. Row 26 — deeper menu strings still `en_us.json`/literals vs Paper `messages_*.yml` (hub rows localized this batch).
+4. Skill/stats hub layout differs; **info** on cards must match Paper.
 
 ## Ship gate
 

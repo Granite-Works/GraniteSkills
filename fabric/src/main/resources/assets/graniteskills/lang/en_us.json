@@ -46,6 +46,8 @@
   "graniteskills.granite.command.preset.usage_root": "Granite /preset: list | info <name.zip> | load <name.zip> [confirm]. Perm: graniteskills.command.preset (default deny).",
   "graniteskills.granite.menu.skills_title": "Skills",
   "graniteskills.granite.menu.skills_lore_level": "Level: %s",
+  "graniteskills.granite.menu.skills_lore_hub_summary": "Level %1$s · XP %2$s",
+  "graniteskills.granite.menu.skills_lore_xp_in_level": "%s in this level",
   "graniteskills.granite.menu.skills_lore_xp": "XP: %s",
   "graniteskills.granite.menu.skills_lore_open_detail": "Click: level progression",
   "graniteskills.granite.menu.skills_lore_no_permission": "No permission for this skill",

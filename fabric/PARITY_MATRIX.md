@@ -51,7 +51,7 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 | 23 | Lucky Miner on placed ores | `BlockLeveler.java:88` | `FabricBlockBreakHandler` still runs gathering luck on placed mineral ores | **Done** (gameplay) |
 | 24 | `allow_harvest` requirement on all harvestables | `RequirementListener` harvest event | Mixin-covered crops only (`FabricHarvestRequirement`) | Partial |
 | 25 | Treecapitator skips WorldEdit wand | `Treecapitator#materialMatches` | Omitted (documented) | Partial — likely N/A on Fabric |
-| 26 | Menu text in non-English locales | Slate + `messages_*.yml` | Some English literals (`FabricMenuPresentation.java:127`) | Partial |
+| 26 | Menu text in non-English locales | Slate + `messages_*.yml` | Hub rows use `FabricGraniteText` + `MessageProvider` stat lore (`FabricMenuPresentation`) | Partial — deeper Slate/menu strings remain |
 | 27 | `leaderboards.update_period` / `update_delay`, `modifier.multiplier.enabled` | — | Read by neither platform | Dead keys (both) |
 
 ## P2 — Commands and permissions
@@ -79,7 +79,7 @@ Fabric-only commands kept as QoL: `/graniteskills` root, top-level `/multiplier`
 | `stat_info` | Partial | Modifier breakdown from Java, not Paper template blocks |
 | `sources` | Partial | Sort/paging in Java; Slate `sorter`/`use_track`/mid-session `reload` absent |
 | `abilities` | Partial | Template GUI vs Paper 4-row components |
-| `leaderboard` | Partial | **No player heads**; Fabric adds power/average/skill modes |
+| `leaderboard` | Partial | Player-head rows (built-in + template); Fabric adds power/average/skill modes |
 | `unclaimed_items` | Parity | — |
 
 Slate features with no GraniteLib equivalent yet: YAML `templates`/`components`/`formats`/`options` layout engine, skill-grid `PositionProvider`, `fill` items, `item.modify` visibility rules, mid-session `menu.reload()`, click cooldown, non-6×9 sizes, `nbt`/`potion_data`/`hide_tooltip`/`skull_meta` item parsers, `ApiMenuManager` custom menus, item-registry menu provider. Paper menu YAML is **not** loadable on Fabric (only the `granite:` slice of four menus and `granite/templates/<id>.yml`).

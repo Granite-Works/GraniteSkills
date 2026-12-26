@@ -10,15 +10,18 @@ import dev.granite.graniteskills.fabric.text.FabricGraniteText;
 import dev.granitelib.fabric.menu.GraniteContainerMenus;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.ResolvableProfile;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * 6×9 bounded Granite leaderboard browser (**Sprint 72**). Bukkit {@code LeaderboardMenu} is
@@ -108,7 +111,9 @@ public final class FabricLeaderboardMenuGui {
                                 FabricCommandLeaderboardText.resolvePlayerName(
                                         plugin.getServer(), sv.id());
                         String value = valueLine(sv, mode, lo, plugin);
-                        inv.setItem(ENTRY_SLOTS.get(i), entryStack(rank, name, value));
+                        inv.setItem(
+                                ENTRY_SLOTS.get(i),
+                                entryStack(plugin.getServer(), rank, sv.id(), name, value));
                     }
                     putControl(
                             inv, SLOT_BACK, true, "graniteskills.granite.menu.leaderboard_back", "graniteskills.granite.menu.leaderboard_back_lore", Items.IRON_DOOR);
@@ -285,8 +290,10 @@ public final class FabricLeaderboardMenuGui {
         };
     }
 
-    private static ItemStack entryStack(int rank, String name, String value) {
-        ItemStack s = new ItemStack(Items.PAPER);
+    static ItemStack entryStack(MinecraftServer server, int rank, UUID playerId, String name, String value) {
+        ItemStack s = new ItemStack(Items.PLAYER_HEAD);
+        ResolvableProfile profile = FabricCommandLeaderboardText.resolveResolvableProfile(server, playerId);
+        s.set(DataComponents.PROFILE, profile);
         s.set(
                 DataComponents.ITEM_NAME,
                 FabricGraniteText.key("graniteskills.granite.menu.leaderboard_entry_name", rank, name));
@@ -298,6 +305,26 @@ public final class FabricLeaderboardMenuGui {
                                         "graniteskills.granite.menu.leaderboard_entry_value", value))));
         FabricMenuTooltipPresentation.suppressVanillaMechanicsTooltip(s);
         return s;
+    }
+
+  /** Player skull row with lore/name copied from a template-built stack. */
+    static ItemStack withLeaderboardHead(ItemStack templateRow, MinecraftServer server, UUID playerId) {
+        if (templateRow == null || templateRow.isEmpty()) {
+            return templateRow;
+        }
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD, templateRow.getCount());
+        if (templateRow.has(DataComponents.ITEM_NAME)) {
+            head.set(DataComponents.ITEM_NAME, templateRow.get(DataComponents.ITEM_NAME));
+        }
+        if (templateRow.has(DataComponents.LORE)) {
+            head.set(DataComponents.LORE, templateRow.get(DataComponents.LORE));
+        }
+        if (templateRow.has(DataComponents.CUSTOM_MODEL_DATA)) {
+            head.set(DataComponents.CUSTOM_MODEL_DATA, templateRow.get(DataComponents.CUSTOM_MODEL_DATA));
+        }
+        head.set(DataComponents.PROFILE, FabricCommandLeaderboardText.resolveResolvableProfile(server, playerId));
+        FabricMenuTooltipPresentation.suppressVanillaMechanicsTooltip(head);
+        return head;
     }
 
     private static void putControl(

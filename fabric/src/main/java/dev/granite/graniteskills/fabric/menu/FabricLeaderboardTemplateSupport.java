@@ -237,7 +237,9 @@ public final class FabricLeaderboardTemplateSupport {
             if (rowStack.isEmpty()) {
                 return false;
             }
-            rowStacks.add(rowStack.get());
+            rowStacks.add(
+                    FabricLeaderboardMenuGui.withLeaderboardHead(
+                            rowStack.get(), plugin.getServer(), sv.id()));
         }
 
         Optional<ItemStack> backStack =
