@@ -9,6 +9,7 @@ import dev.granite.graniteskills.common.message.MessageProvider;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
 import dev.granite.graniteskills.fabric.FabricSourceMenuItems;
+import dev.granite.graniteskills.fabric.text.FabricGraniteText;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,17 +27,6 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class FabricMenuPresentation {
-
-    public static final Map<String, String> STAT_HUB_SHORT_DESCRIPTIONS = Map.ofEntries(
-            Map.entry("strength", "Increases physical damage."),
-            Map.entry("crit_chance", "Increases chance to land critical hits."),
-            Map.entry("crit_damage", "Increases damage dealt by critical hits."),
-            Map.entry("health", "Increases your maximum HP."),
-            Map.entry("regeneration", "Improves natural health recovery."),
-            Map.entry("toughness", "Reduces incoming damage."),
-            Map.entry("luck", "Improves chance-based rewards."),
-            Map.entry("wisdom", "Improves magical and experience-based scaling."),
-            Map.entry("speed", "Increases movement speed."));
 
     private static final Map<String, Item> SKILL_ROW_ITEMS = Map.ofEntries(
             Map.entry("farming", Items.IRON_HOE),
@@ -72,14 +62,6 @@ public final class FabricMenuPresentation {
     private FabricMenuPresentation() {
     }
 
-    public static String statHubShortDescription(Stat stat) {
-        if (stat == null) {
-            return "";
-        }
-        return STAT_HUB_SHORT_DESCRIPTIONS.getOrDefault(
-                stat.getId().getSimpleName().toLowerCase(Locale.ROOT), "");
-    }
-
     /**
      * Lifetime XP for hub line 1: progress within the current level plus XP thresholds already cleared for this skill.
      * Matches how {@link dev.granite.graniteskills.common.level.LevelManager#levelUpSkill} consumes
@@ -105,29 +87,46 @@ public final class FabricMenuPresentation {
         stack.set(
                 DataComponents.ITEM_NAME,
                 FabricMenuLoreFormatting.formatMenuLine(plugin, msg.getSkillDisplayName(skill, locale, false)));
+        int level = user.getSkillLevel(skill);
         String xpInLevel = NumberUtil.format2(user.getSkillXp(skill));
         String xpTotal = NumberUtil.format2(totalSkillXpForHub(user, skill, plugin));
-        int level = user.getSkillLevel(skill);
         List<Component> lines = new ArrayList<>();
-        lines.add(
-                FabricMenuLoreFormatting.formatMenuLine(
-                        plugin, "Level " + level + " \u00b7 XP " + xpTotal));
-        lines.add(FabricMenuLoreFormatting.formatMenuLine(plugin, xpInLevel + " in this level"));
+        lines.add(FabricGraniteText.key("graniteskills.granite.menu.skills_lore_hub_summary", level, xpTotal));
+        lines.add(FabricGraniteText.key("graniteskills.granite.menu.skills_lore_xp_in_level", xpInLevel));
         lines.add(Component.empty());
-        lines.add(FabricMenuLoreFormatting.formatMenuLine(plugin, "\u25b8 Levels"));
+        String openDetail =
+                plugin.getBuiltInMenuConfig()
+                        .resolveListOpenDetailKey(
+                                FabricMenuKeys.SKILLS,
+                                FabricMenuYamlSlice.defaultSkills(),
+                                "graniteskills.granite.menu.skills_lore_open_detail");
+        lines.add(FabricGraniteText.key(openDetail));
+        if (!user.hasSkillPermission(skill)) {
+            lines.add(FabricGraniteText.key("graniteskills.granite.menu.skills_lore_no_permission"));
+        }
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 
     public static void applyStatsHubRow(
             ItemStack stack, Stat stat, User user, FabricGraniteSkills plugin, MessageProvider msg, Locale locale) {
-        stack.set(DataComponents.ITEM_NAME, Component.literal(msg.getStatDisplayName(stat, locale, false)));
+        stack.set(
+                DataComponents.ITEM_NAME,
+                FabricMenuLoreFormatting.formatMenuLine(plugin, msg.getStatDisplayName(stat, locale, false)));
         String value = FabricStatsMenuGui.formatStatLevel(stat, user, plugin, locale);
-        String desc = statHubShortDescription(stat);
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal("Value: " + value));
-        lines.add(Component.literal(desc));
+        lines.add(FabricGraniteText.key("graniteskills.granite.menu.stat_info_lore_value", value));
+        String desc = msg.getStatDescription(stat, locale, false);
+        if (desc != null && !desc.isEmpty()) {
+            FabricMenuLoreFormatting.appendWrappedFormattedLore(plugin, lines, desc, 4, 400);
+        }
         lines.add(Component.empty());
-        lines.add(Component.literal("\u25b8 Details"));
+        String openDetail =
+                plugin.getBuiltInMenuConfig()
+                        .resolveListOpenDetailKey(
+                                FabricMenuKeys.STATS,
+                                FabricMenuYamlSlice.defaultStats(),
+                                "graniteskills.granite.menu.stats_lore_open_detail");
+        lines.add(FabricGraniteText.key(openDetail));
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 

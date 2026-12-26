@@ -1,13 +1,13 @@
 # Granite Skills — leaderboard template.
 # Sprint 119: inventory title from Java (FabricMenuTitles#fromLeaderboardContextLine); YAML `title` is ignored at runtime.
-# Sprint 120: no global filler panes; entry rows use paper (see built-in FabricLeaderboardMenuGui for parity); back = iron_door.
+# Sprint 120+: entry rows use player heads (Paper skull parity); back = iron_door.
 id: leaderboard
 title: "{leaderboard_title}"
 rows: 6
 
 items:
   entry:
-    material: minecraft:paper
+    material: minecraft:player_head
     slots:
       - 0
       - 1

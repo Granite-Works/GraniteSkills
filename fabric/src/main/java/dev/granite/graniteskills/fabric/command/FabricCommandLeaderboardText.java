@@ -4,6 +4,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserNameToIdResolver;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -45,5 +46,18 @@ public final class FabricCommandLeaderboardText {
         }
         Optional<NameAndId> entry = cache.get(id);
         return entry.map(NameAndId::name).orElse("?");
+    }
+
+    /** Skull texture for leaderboard rows (online profile or offline UUID + cached name). */
+    public static ResolvableProfile resolveResolvableProfile(MinecraftServer server, UUID id) {
+        ServerPlayer online = server.getPlayerList().getPlayer(id);
+        if (online != null) {
+            return ResolvableProfile.createResolved(online.getGameProfile());
+        }
+        String name = resolvePlayerName(server, id);
+        if ("?".equals(name)) {
+            return ResolvableProfile.createUnresolved(id);
+        }
+        return ResolvableProfile.createUnresolved(name);
     }
 }

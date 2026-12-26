@@ -1,35 +1,33 @@
 package dev.granite.graniteskills.fabric.menu;
 
 import org.junit.jupiter.api.Test;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
-import java.util.Map;
+import java.io.InputStream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sprint 114 locked English stat hub blurbs — kept in sync with
- * {@link FabricMenuPresentation#STAT_HUB_SHORT_DESCRIPTIONS} (not referenced here: that class static-initializes {@code Items}).
+ * Stats hub lore uses {@code stats.<id>.desc} from messages (not hard-coded English in
+ * {@link FabricMenuPresentation}).
  */
 class FabricSprint114HubCopyContractTest {
 
-    private static final Map<String, String> EXPECTED = Map.ofEntries(
-            Map.entry("strength", "Increases physical damage."),
-            Map.entry("crit_chance", "Increases chance to land critical hits."),
-            Map.entry("crit_damage", "Increases damage dealt by critical hits."),
-            Map.entry("health", "Increases your maximum HP."),
-            Map.entry("regeneration", "Improves natural health recovery."),
-            Map.entry("toughness", "Reduces incoming damage."),
-            Map.entry("luck", "Improves chance-based rewards."),
-            Map.entry("wisdom", "Improves magical and experience-based scaling."),
-            Map.entry("speed", "Increases movement speed."));
-
     @Test
-    void hubShortDescriptionsCoverLockedStatIds() {
-        assertEquals(FabricStatsTemplateSupport.LOCKED_STAT_IDS.size(), EXPECTED.size());
-        for (String id : FabricStatsTemplateSupport.LOCKED_STAT_IDS) {
-            assertTrue(EXPECTED.containsKey(id), "missing hub blurb for " + id);
-            assertTrue(!EXPECTED.get(id).isEmpty());
+    void messagesEnDefinesStatDescriptionsForLockedHubStats() throws Exception {
+        try (InputStream in =
+                getClass()
+                        .getClassLoader()
+                        .getResourceAsStream("messages/messages_en.yml")) {
+            assertTrue(in != null, "messages_en.yml on classpath");
+            ConfigurationNode root =
+                    YamlConfigurationLoader.builder().buildAndLoadString(new String(in.readAllBytes()));
+            for (String id : FabricStatsTemplateSupport.LOCKED_STAT_IDS) {
+                String desc = root.node("stats", id, "desc").getString("");
+                assertFalse(desc.isBlank(), "missing stats." + id + ".desc in messages_en.yml");
+            }
         }
     }
 }

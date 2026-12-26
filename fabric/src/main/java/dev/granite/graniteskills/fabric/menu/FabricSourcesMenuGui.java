@@ -5,6 +5,7 @@ import dev.granite.graniteskills.api.source.XpSource;
 import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricSourceMenuItems;
 import dev.granite.graniteskills.fabric.command.FabricSourceSortType;
 import dev.granite.graniteskills.fabric.command.FabricSourcesListSupport;
 import dev.granite.graniteskills.fabric.command.FabricSourcesRuntimeDiagnostics;
@@ -131,6 +132,10 @@ final class FabricSourcesMenuGui {
                         XpSource s = sub.get(i);
                         int slot = sourceSlotInPage(i);
                         ItemStack rowStack = sourceStack(plugin, s, lo);
+                        if (plugin.getItemRegistry().getSourceMenuItems() instanceof FabricSourceMenuItems fsmi) {
+                            rowStack = FabricMenuPresentation.mergeSourceRowFromRegistry(fsmi, s, rowStack);
+                            FabricMenuTooltipPresentation.suppressVanillaMechanicsTooltip(rowStack);
+                        }
                         plannedRows.add(FabricSourcesRuntimeDiagnostics.plannedRow(slot, rowStack));
                         inv.setItem(slot, rowStack);
                     }
@@ -159,7 +164,7 @@ final class FabricSourcesMenuGui {
                                     "graniteskills.granite.menu.paging_next_lore");
                         }
                     }
-                    putSortControl(inv, SLOT_SORT, sortLabel);
+                    putSortControl(inv, SLOT_SORT, plugin, fSort, lo);
                     FabricSourcesRuntimeDiagnostics.capture(skill, plannedRows, inv);
                 },
                 (topSlot, pl, b, t) -> {
@@ -245,13 +250,15 @@ final class FabricSourcesMenuGui {
         putControl(inv, slot, active, nameKey, loreKey, Items.ARROW);
     }
 
-    private static void putSortControl(Container inv, int slot, String sortLabel) {
+    private static void putSortControl(
+            Container inv,
+            int slot,
+            FabricGraniteSkills plugin,
+            FabricSourceSortType sort,
+            Locale locale) {
         ItemStack s = new ItemStack(Items.COMPARATOR);
         s.set(DataComponents.ITEM_NAME, FabricGraniteText.key("graniteskills.granite.menu.sources_sort"));
-        List<Component> lore = new ArrayList<>();
-        lore.add(FabricGraniteText.key("graniteskills.granite.menu.sources_sort_lore"));
-        lore.add(FabricGraniteText.key("graniteskills.granite.menu.sources_sort_current", sortLabel));
-        s.set(DataComponents.LORE, new ItemLore(lore));
+        FabricSourceSortPresentation.applySortItemLore(s, plugin, sort, locale);
         FabricMenuTooltipPresentation.suppressVanillaMechanicsTooltip(s);
         inv.setItem(slot, s);
     }

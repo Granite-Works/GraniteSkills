@@ -209,7 +209,32 @@ public final class FabricOpenMenuCommands {
                                                         FabricOpenMenuCommands
                                                                 ::executeUnclaimedForTarget)))
                 .then(FabricOpenMenuLeaderboard.node())
-                .then(FabricOpenMenuAbilities.node());
+                .then(FabricOpenMenuAbilities.node())
+                .then(FabricOpenMenuByName.argumentBranch());
+    }
+
+    static boolean lacksOpenOthersPublic(CommandSourceStack source, ServerPlayer target) {
+        return lacksOpenOthers(source, target);
+    }
+
+    static int openSourcesFromOpenMenu(
+            FabricGraniteSkills p,
+            CommandSourceStack feedbackSource,
+            ServerPlayer menuRecipient,
+            String skillRaw,
+            FabricSourceSortType sort,
+            int returnToSkillsListPage,
+            boolean isSelfPath,
+            boolean sendSelfLineOnOpen) {
+        return runOpenmenuSourcesInGame(
+                p,
+                feedbackSource,
+                menuRecipient,
+                skillRaw,
+                sort,
+                returnToSkillsListPage,
+                isSelfPath,
+                sendSelfLineOnOpen);
     }
 
     /** Top-level {@code /openmenu …} (same tree; Fabric-only convenience). */
