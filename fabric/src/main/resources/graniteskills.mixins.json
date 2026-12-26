@@ -9,7 +9,7 @@
     "AbstractArrowRetrievalMixin",
     "ArmorSlotRequirementMixin",
     "AbstractCubeMobSpawnerInheritMixin",
-    "BonemealableBlockMixin",
+    "BoneMealItemInteractMarkMixin",
     "BowItemChargedShotMixin",
     "MobConvertSpawnerInheritMixin",
     "EquippableArmorRequirementMixin",
