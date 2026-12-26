@@ -86,7 +86,7 @@ public final class FabricBrigadierCommands {
                     com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack>
                             root) {
         return root.then(literal("help")
-                        .requires(FabricCommandRequirements.permission(FabricCommandPermissions.VERSION, true))
+                        .requires(FabricCommandRequirements.permission(FabricCommandPermissions.HELP, true))
                         .executes(FabricBrigadierCommands::graniteskillsHelp))
                 .then(literal("version")
                         .requires(FabricCommandRequirements.permission(FabricCommandPermissions.VERSION, true))
@@ -122,6 +122,7 @@ public final class FabricBrigadierCommands {
                 .then(FabricXpDiagnosticsCommands.xpDiagRoot())
                 .then(FabricManaCommands.manaCommandRoot())
                 .then(FabricSkillLevelCommands.skillLevelRoot())
+                .then(FabricSkillLevelCommands.skillRoot())
                 .then(FabricManaAbilityCommands.manaAbilityRoot())
                 .then(FabricAntiAfkCommands.antiafkRoot())
                 .then(FabricClaimItemsCommands.claimItemsLiteral())

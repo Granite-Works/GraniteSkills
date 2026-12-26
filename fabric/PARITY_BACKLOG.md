@@ -6,6 +6,8 @@ Current architecture: Minecraft **26.3**, Java **25**, Loader **0.20.1**, Fabric
 
 The whole-product ledger remains **INCOMPLETE**. Do not treat this backlog as a release sign-off.
 
+The prioritized, evidence-linked gap list is `fabric/PARITY_MATRIX.md`; it supersedes this file where they disagree.
+
 ## Already implemented on Fabric
 
 These items used to be listed as missing or stubbed. Live code now has them:
@@ -27,7 +29,7 @@ These items used to be listed as missing or stubbed. Live code now has them:
 - **Vault / economy hooks** — no Fabric economy provider.
 - **PlaceholderAPI** — not applicable; menu placeholders are expanded locally.
 - **LuckPerms** — optional production permission provider; not required for default skill XP nodes.
-- **ProtocolLib** — no protocol-level overrides.
+- **ProtocolLib** — not needed. Paper used it only to pause the action bar while other plugins write there; Fabric does this natively in `FabricActionBarYieldPackets`.
 - **MythicMobs, Slimefun, Towny, Nexo, hologram plugins** — not integrated. Damage-hologram config keys exist without a Fabric runtime hook.
 
 ## Remaining gameplay / parity gaps

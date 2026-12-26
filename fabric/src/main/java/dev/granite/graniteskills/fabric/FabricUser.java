@@ -1,6 +1,7 @@
 package dev.granite.graniteskills.fabric;
 
 import dev.granite.graniteskills.api.skill.Skill;
+import dev.granite.graniteskills.common.user.PermissionJobLimits;
 import dev.granite.graniteskills.common.user.PermissionMultipliers;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.item.FabricUserEquipment;
@@ -134,7 +135,11 @@ public final class FabricUser extends User {
 
     @Override
     public int getPermissionJobLimit() {
-        return 0;
+        ServerPlayer online = resolvePlayer();
+        if (online == null) {
+            return 0;
+        }
+        return PermissionJobLimits.highest(FabricLuckPermsGrants.granted(online));
     }
 
     @Override
