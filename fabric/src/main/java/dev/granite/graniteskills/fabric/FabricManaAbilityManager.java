@@ -1,8 +1,12 @@
 package dev.granite.graniteskills.fabric;
 
 import dev.granite.graniteskills.api.mana.ManaAbility;
+import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.mana.ManaAbilityManager;
+import dev.granite.graniteskills.common.message.type.ManaAbilityMessage;
 import dev.granite.graniteskills.common.user.User;
+import dev.granite.graniteskills.common.util.text.TextUtil;
+import dev.granite.graniteskills.fabric.menu.FabricManaAbilityDescPlaceholders;
 import org.jetbrains.annotations.NotNull;
 
 public final class FabricManaAbilityManager extends ManaAbilityManager {
@@ -36,11 +40,16 @@ public final class FabricManaAbilityManager extends ManaAbilityManager {
 
     @Override
     public void sendNotEnoughManaMessage(User user, double manaCost) {
-        user.sendMessage("Not enough mana.");
+        plugin.getAbilityManager().sendAbilityMessage(user, TextUtil.replace(
+                plugin.getMsg(ManaAbilityMessage.NOT_ENOUGH_MANA, user.getLocale()),
+                "{mana}", NumberUtil.format0(manaCost),
+                "{current_mana}", String.valueOf(Math.round(user.getMana())),
+                "{max_mana}", String.valueOf(Math.round(user.getMaxMana()))));
     }
 
     @Override
     public @NotNull String getBaseDescription(ManaAbility manaAbility, User user, boolean formatted) {
-        return manaAbility.getDescription(user.getLocale(), formatted);
+        return FabricManaAbilityDescPlaceholders.applyAbilitySpecificStatic(manaAbility,
+                manaAbility.getDescription(user.getLocale(), formatted));
     }
 }

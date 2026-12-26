@@ -45,6 +45,15 @@ public final class FabricSkillLevelCommands {
                 .then(reset());
     }
 
+    /** Bukkit {@code /skills skill setlevel|addlevel|setall|reset} spelling, sharing the executors above. */
+    public static LiteralArgumentBuilder<CommandSourceStack> skillRoot() {
+        return literal("skill")
+                .then(set("setlevel"))
+                .then(add("addlevel"))
+                .then(setall())
+                .then(reset());
+    }
+
     private static LiteralArgumentBuilder<CommandSourceStack> view() {
         return literal("view")
                 .requires(
@@ -62,7 +71,11 @@ public final class FabricSkillLevelCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> add() {
-        return literal("add")
+        return add("add");
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> add(String name) {
+        return literal(name)
                 .requires(
                         FabricCommandRequirements.permission(
                                 FabricCommandPermissions.SKILL_SETLEVEL, false))
@@ -71,7 +84,11 @@ public final class FabricSkillLevelCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> set() {
-        return literal("set")
+        return set("set");
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> set(String name) {
+        return literal(name)
                 .requires(
                         FabricCommandRequirements.permission(
                                 FabricCommandPermissions.SKILL_SETLEVEL, false))

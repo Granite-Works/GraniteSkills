@@ -1,7 +1,10 @@
 package dev.granite.graniteskills.fabric.mixin;
 
 import dev.granite.graniteskills.fabric.FabricBrewingOwnerTracker;
+import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricWorldManager;
 import dev.granite.graniteskills.fabric.region.FabricPlacedBlocks;
+import dev.granite.graniteskills.fabric.trait.FabricTraitWorlds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -31,7 +34,11 @@ public abstract class BlockItemBrewingStandOwnerMixin {
         if (!(context.getPlayer() instanceof ServerPlayer)) {
             return;
         }
-        FabricPlacedBlocks.mark(sw, context.getClickedPos());
+        FabricGraniteSkills plugin = FabricGraniteSkills.getInstance();
+        if (plugin == null || !(plugin.getWorldManager() instanceof FabricWorldManager worlds)
+                || !worlds.isCheckReplaceDisabled(FabricTraitWorlds.worldName(sw))) {
+            FabricPlacedBlocks.mark(sw, context.getClickedPos());
+        }
         BlockItem self = (BlockItem) (Object) this;
         if (!self.getBlock().equals(Blocks.BREWING_STAND)) {
             return;

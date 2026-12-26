@@ -16,6 +16,7 @@ public final class FabricWorldManager implements WorldManager {
     private final GraniteSkillsPlugin plugin;
     private Set<String> blockedWorlds = Set.of();
     private Set<String> disabledWorlds = Set.of();
+    private Set<String> checkReplaceBlockedWorlds = Set.of();
 
     public FabricWorldManager(GraniteSkillsPlugin plugin) {
         this.plugin = plugin;
@@ -36,6 +37,12 @@ public final class FabricWorldManager implements WorldManager {
                 disabledWorlds.add(w);
                 count++;
             }
+            Set<String> checkReplace = Sets.newConcurrentHashSet();
+            for (String w : config.node("check_block_replace", "blocked_worlds").getList(String.class, new ArrayList<>())) {
+                checkReplace.add(w);
+                count++;
+            }
+            checkReplaceBlockedWorlds = checkReplace;
             plugin.logger().info("Loaded " + count + " blocked/disabled world entries (Fabric maps overworld to \"world\" and other dimensions by registry path).");
         } catch (IOException e) {
             e.printStackTrace();
@@ -50,5 +57,10 @@ public final class FabricWorldManager implements WorldManager {
     @Override
     public boolean isDisabledWorld(String worldName) {
         return disabledWorlds.contains(worldName);
+    }
+
+    /** Bukkit {@code isCheckReplaceDisabled}: placements in these worlds are not marked, so breaking them still pays XP. */
+    public boolean isCheckReplaceDisabled(String worldName) {
+        return checkReplaceBlockedWorlds.contains(worldName);
     }
 }
