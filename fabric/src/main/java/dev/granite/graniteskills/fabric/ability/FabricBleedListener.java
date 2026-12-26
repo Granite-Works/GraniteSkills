@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +42,8 @@ public final class FabricBleedListener {
      * XP (Bukkit bleed damager PDC parity).
      */
     private static final ThreadLocal<UUID> BLEED_ATTACKER_USER = new ThreadLocal<>();
+    /** Bleed kill credit when {@code getKiller()} is null (Bukkit bleed-damager PDC). */
+    private static final ConcurrentHashMap<UUID, UUID> BLEED_KILL_CREDIT = new ConcurrentHashMap<>();
 
     private FabricBleedListener() {
     }
@@ -61,6 +64,17 @@ public final class FabricBleedListener {
     @Nullable
     public static UUID peekBleedAttackerUuid() {
         return BLEED_ATTACKER_USER.get();
+    }
+
+    @Nullable
+    public static UUID peekBleedKillAttacker(LivingEntity victim) {
+        return BLEED_KILL_CREDIT.get(victim.getUUID());
+    }
+
+    public static void clearKillCredit(Entity entity) {
+        if (entity != null) {
+            BLEED_KILL_CREDIT.remove(entity.getUUID());
+        }
     }
 
     public static void register(FabricGraniteSkills plugin) {
@@ -164,6 +178,7 @@ public final class FabricBleedListener {
                 double damage = ability.getSecondaryValue(attackerUser.getAbilityLevel(ability));
                 float healthBefore = entity.getHealth();
                 DamageSource dot = sw.damageSources().generic();
+                BLEED_KILL_CREDIT.put(id, attackerUser.getUuid());
                 runWithBleedAttribution(attackerUser, () -> entity.hurtServer(sw, dot, (float) damage));
                 entity.setInvulnerableTime(0);
                 float healthAfter = entity.getHealth();

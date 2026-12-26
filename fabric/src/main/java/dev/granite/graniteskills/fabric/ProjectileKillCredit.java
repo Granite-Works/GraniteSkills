@@ -16,13 +16,20 @@ public final class ProjectileKillCredit {
     private ProjectileKillCredit() {
     }
 
-    public static Credit resolve(boolean directIsProjectile, boolean thrownPotion, UUID projectileOwner, UUID causingPlayer, UUID directPlayer) {
+    public static Credit resolve(
+            boolean directIsProjectile,
+            boolean thrownPotion,
+            boolean potionAlchemyThrownType,
+            UUID projectileOwner,
+            UUID causingPlayer,
+            UUID directPlayer) {
         if (directIsProjectile) {
             UUID shooter = projectileOwner != null ? projectileOwner : causingPlayer;
             if (shooter == null) {
                 return null;
             }
-            EntityXpSource.EntityDamagers damager = thrownPotion
+            boolean asThrown = thrownPotion && potionAlchemyThrownType;
+            EntityXpSource.EntityDamagers damager = asThrown
                     ? EntityXpSource.EntityDamagers.THROWN_POTION
                     : EntityXpSource.EntityDamagers.PROJECTILE;
             return new Credit(shooter, damager);

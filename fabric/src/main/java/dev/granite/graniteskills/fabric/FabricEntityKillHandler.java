@@ -1,10 +1,12 @@
 package dev.granite.graniteskills.fabric;
 
 import dev.granite.graniteskills.api.skill.Skill;
+import dev.granite.graniteskills.api.skill.Skills;
 import dev.granite.graniteskills.api.source.SkillSource;
 import dev.granite.graniteskills.api.source.type.EntityXpSource;
 import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.user.User;
+import dev.granite.graniteskills.fabric.ability.FabricBleedListener;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,7 +25,10 @@ public final class FabricEntityKillHandler {
     }
 
     public static void register(FabricGraniteSkills plugin) {
-        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> FabricSpawnerMobTracker.clear(entity));
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            FabricSpawnerMobTracker.clear(entity);
+            FabricBleedListener.clearKillCredit(entity);
+        });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             try {
@@ -42,14 +47,22 @@ public final class FabricEntityKillHandler {
                 }
                 UUID causingPlayer = causing instanceof ServerPlayer causingAsPlayer ? causingAsPlayer.getUUID() : null;
                 UUID directPlayer = direct instanceof ServerPlayer directAsPlayer ? directAsPlayer.getUUID() : null;
+                boolean potionAlchemy = plugin.configBoolean(Option.SOURCE_ENTITY_GIVE_ALCHEMY_ON_POTION_COMBAT)
+                        && Skills.ALCHEMY.isEnabled();
                 ProjectileKillCredit.Credit credit = ProjectileKillCredit.resolve(
                         projectile,
                         direct instanceof AbstractThrownPotion,
+                        potionAlchemy,
                         owner,
                         causingPlayer,
                         directPlayer);
                 if (credit == null) {
-                    return;
+                    UUID bleedKiller = FabricBleedListener.peekBleedKillAttacker(entity);
+                    if (bleedKiller == null) {
+                        return;
+                    }
+                    credit = new ProjectileKillCredit.Credit(
+                            bleedKiller, EntityXpSource.EntityDamagers.PLAYER);
                 }
                 ServerPlayer player = plugin.getServer().getPlayerList().getPlayer(credit.playerId());
                 if (player == null) {
@@ -98,6 +111,7 @@ public final class FabricEntityKillHandler {
                 }
             } finally {
                 FabricSpawnerMobTracker.clear(entity);
+                FabricBleedListener.clearKillCredit(entity);
             }
         });
     }

@@ -35,6 +35,13 @@ public final class FabricSpawnerMobTracker {
         SPAWNER_MOBS.remove(entity.getUUID());
     }
 
+    /** Slime split and zombie drowning: children keep {@code spawner_multiplier} (Bukkit {@code EntityTransformEvent}). */
+    public static void inheritSpawnerMark(LivingEntity from, LivingEntity to) {
+        if (from != null && to != null && isSpawnerSpawned(from)) {
+            tryMarkFromSpawner(to);
+        }
+    }
+
     public static boolean isSpawnerSpawned(Entity entity) {
         return SPAWNER_MOBS.contains(entity.getUUID());
     }

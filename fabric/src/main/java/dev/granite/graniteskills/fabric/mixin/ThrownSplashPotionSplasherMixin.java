@@ -1,6 +1,7 @@
 package dev.granite.graniteskills.fabric.mixin;
 
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.ability.FabricAgilityAbilities;
 import dev.granite.graniteskills.fabric.ability.FabricAlchemyAbilities;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +58,7 @@ public abstract class ThrownSplashPotionSplasherMixin {
         }
         stack.set(DataComponents.POTION_DURATION_SCALE, graniteskillsPreviousDurationScale);
         graniteskillsPreviousDurationScale = null;
+        FabricAgilityAbilities.applySugarRushSplash(level, hitResult.getLocation(), stack.copy());
     }
 
     @Unique

@@ -66,6 +66,11 @@ public final class FabricBlockBreakHandler {
             if (xpSource.checkReplace()
                     && plugin.configBoolean(Option.CHECK_BLOCK_REPLACE_ENABLED)
                     && placed) {
+                var mining = plugin.getAbilityManager().getAbilityImpl(
+                        dev.granite.graniteskills.fabric.ability.FabricMiningAbilities.class);
+                if (mining.dropsMineralDirectly(breakState)) {
+                    FabricInteractGatheringLuck.tryApply(plugin, sp, user, skill, xpSource, sw, pos, breakState);
+                }
                 return;
             }
             double blocksMult = FabricBlockLevelerHelper.getBlocksBroken(sw, pos, breakState, xpSource, plugin);
