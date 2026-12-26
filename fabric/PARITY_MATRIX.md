@@ -28,14 +28,14 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 |---|---|---|---|---|
 | 1 | Level-up sound ignores `leveler.sound.type/category/volume/pitch` | `BukkitLevelManager.java:103-113` | `FabricLevelManager.playLevelUpSound` reads all four (Bukkit enum or registry id) and sends to the leveling player only; it was previously inaudible to them (`Player#playSound` excludes self) | **Done** (config-wiring) |
 | 2 | Boss bar `boss_bar.mode` (per-skill bars) and `animate_progress` | `bukkit/ui/BossBarManager.java:61,93,97` | `animate_progress` honored (2-tick fill like Paper); `mode: multi` not ported (default `single` matches Fabric’s one-bar-per-player) | Partial — animate **Done** |
-| 3 | Mob loot tables: owner-created `loot/mob.yml` + `mobs:` pool filter | `MobLootHandler.java:52-87`, `MobContextProvider` | No mob handler/context in `FabricLootManager` | Missing ✔ (no default `mob.yml` ships on either side) |
-| 4 | Enchantments on loot items | `ItemLootParser.java:9-17` | `FabricItemLootParser` plain stacks | Missing |
+| 3 | Mob loot tables: owner-created `loot/mob.yml` + `mobs:` pool filter | `MobLootHandler.java:52-87`, `MobContextProvider` | `FabricMobLootHandler` + `FabricMobContextProvider` (`mobs` key) | **Done** (loot) ✔ (no default `mob.yml` ships on either side) |
+| 4 | Enchantments on loot items | `ItemLootParser.java:9-17` | `FabricItemLootParser` + `FabricLootEnchantments` / `FabricLootItemSupplier` | **Done** (loot) |
 | 5 | Sugar Rush extends Speed/Jump Boost from **splash** potions | `AgilityAbilities.java:63-87` | `FabricAgilityAbilities.applySugarRushSplash` from splash hit | **Done** (gameplay) |
 | 6 | Bleed kills credit Fighting XP | `EntityLeveler.java:303` | `FabricBleedListener` kill credit + `FabricEntityKillHandler` fallback | **Done** (gameplay) |
 | 7 | `source.entity.give_alchemy_on_potion_combat` | `EntityLeveler.java:166` | `ProjectileKillCredit` + `FabricCombatXpHandler` honor option | **Done** (gameplay) |
 | 8 | Bone-meal / cauldron-fill metadata (avoid repeat interact XP) | `BlockLeveler.java:112` | `FabricBlockInteractMarks` + bonemeal/cauldron hooks | **Done** (gameplay) |
 | 9 | Spawner mark inherited on split/transform (slime split, drowned) | `EntityLeveler.java:273` | `AbstractCubeMob` split + `Mob.convertTo` mixins | **Done** (gameplay) |
-| 10 | Double Drop honours silk-touch/loot rules via `LootDropEvent` | `DoubleDropTrait.java:40,104` | Duplicates raw break drops (`FabricDoubleDrop.java:20`) | Partial |
+| 10 | Double Drop honours silk-touch/loot rules via `LootDropEvent` | `DoubleDropTrait.java:40,104` | `FabricDoubleDrop` whitelist/placed/silk + `FabricLootDropHook` | **Done** (loot) |
 | 11 | "Not enough mana" message localized with amounts | `BukkitManaAbilityManager.java:75-81` | `NOT_ENOUGH_MANA` with `{mana}`/`{current_mana}`/`{max_mana}` via ability message channel | **Done** (config-wiring) |
 | 12 | Mana ability descriptions fill provider placeholders | `BukkitManaAbilityManager.java:85-91` | `getBaseDescription` applies `FabricManaAbilityDescPlaceholders` | **Done** (config-wiring) |
 | 13 | Jobs: XP blocked for unselected skills (`jobs.selection.disable_unselected_xp`) | `jobs/JobsListener.java:23` | `FabricEventHandler.callXpGainEvent` cancels | **Done** (config-wiring) |

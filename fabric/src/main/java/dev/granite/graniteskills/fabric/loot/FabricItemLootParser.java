@@ -7,7 +7,9 @@ import dev.granite.graniteskills.api.loot.LootParsingContext;
 import dev.granite.graniteskills.api.loot.LootRequirements;
 import dev.granite.graniteskills.common.api.implementation.ApiConfigNode;
 import dev.granite.graniteskills.common.loot.ItemSupplier;
+import dev.granite.graniteskills.common.loot.enchant.LootEnchantments;
 import dev.granite.graniteskills.fabric.item.FabricConfigurateItemParser;
+import dev.granite.graniteskills.fabric.loot.enchant.FabricLootEnchantParser;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -31,7 +33,8 @@ public final class FabricItemLootParser implements LootParser {
         }
         if (item == null) {
             ItemStack base = FabricConfigurateItemParser.parseBaseStack(backing);
-            item = new ItemSupplier(FabricItemRef.wrap(base), null, null);
+            LootEnchantments enchantments = parseEnchantments(backing);
+            item = new ItemSupplier(FabricItemRef.wrap(base), null, enchantments);
         }
         int[] amounts = parseAmount(backing);
         double[] durability = parseDurability(backing);
@@ -69,5 +72,13 @@ public final class FabricItemLootParser implements LootParser {
             }
         }
         return new double[]{minDamage, maxDamage};
+    }
+
+    static LootEnchantments parseEnchantments(ConfigurationNode config) {
+        if (!config.hasChild("enchantments")) {
+            return null;
+        }
+        LootEnchantments parsed = FabricLootEnchantParser.parsePossibleEnchants(config);
+        return parsed.possibleEnchants().isEmpty() ? null : parsed;
     }
 }

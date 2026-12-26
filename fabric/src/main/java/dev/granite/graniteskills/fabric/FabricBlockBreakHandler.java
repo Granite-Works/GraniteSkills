@@ -45,7 +45,7 @@ public final class FabricBlockBreakHandler {
             FabricExternalMultiBreak.onPlayerBlockBroken(sp, sw, pos, breakState);
             boolean placed = FabricPlacedBlocks.isPlaced(sw, pos);
             dev.granite.graniteskills.fabric.region.FabricPlacedBlocks.clear(sw, pos);
-            dev.granite.graniteskills.fabric.trait.FabricDoubleDrop.tryDuplicate(plugin, sp, sw, pos, breakState);
+            dev.granite.graniteskills.fabric.trait.FabricDoubleDrop.tryDuplicate(plugin, sp, sw, pos, breakState, placed);
             SkillSource<BlockXpSource> match = findBreakSource(plugin, breakState);
             if (match == null) {
                 return;

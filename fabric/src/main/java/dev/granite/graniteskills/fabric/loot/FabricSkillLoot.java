@@ -65,7 +65,7 @@ public final class FabricSkillLoot extends dev.granite.graniteskills.common.loot
             }
             Loot selected = select(pool, source, user);
             if (selected instanceof FabricItemLoot itemLoot) {
-                giveItem(plugin, player, level, pos, itemLoot);
+                giveItem(plugin, player, level, pos, itemLoot, skill);
             } else if (selected instanceof CommandLoot commandLoot) {
                 giveCommand(plugin, player, commandLoot);
             } else if (selected instanceof FabricEntityLoot entityLoot) {
@@ -144,15 +144,18 @@ public final class FabricSkillLoot extends dev.granite.graniteskills.common.loot
     }
 
     private static void giveItem(FabricGraniteSkills plugin, ServerPlayer player, ServerLevel level, BlockPos pos,
-            FabricItemLoot itemLoot) {
-        ItemStack template = FabricLootTemplateSupplier.supplyTemplate(itemLoot.getItem());
-        if (template == null || template.isEmpty()) {
+            FabricItemLoot itemLoot, Skill skill) {
+        LootTable table = plugin.getFabricLootManager().getLootTable(skill.getId());
+        ItemStack drop = FabricLootItemSupplier.supplyItem(plugin, table, itemLoot.getItem());
+        drop = FabricLootItemDamage.applyDamage(drop, itemLoot.getMinDamage(), itemLoot.getMaxDamage());
+        if (drop == null || drop.isEmpty()) {
             return;
         }
-        ItemStack drop = template.copy();
         drop.setCount(rollAmount(itemLoot.getMinAmount(), itemLoot.getMaxAmount()));
         boolean toInventory = plugin.getFabricLootManager().toInventory(player.getMainHandItem());
-        deliver(player, level, pos, drop, toInventory);
+        User user = plugin.getUserManager().getUser(player.getUUID());
+        FabricLootDropHook.deliver(plugin, player, level, pos, user, drop, FabricLootDropCause.SKILL_LOOT_TABLE,
+                toInventory);
     }
 
     /**

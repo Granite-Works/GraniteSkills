@@ -39,6 +39,7 @@ public final class FabricLevelManager extends LevelManager {
         FabricBlockBreakHandler.register(plugin);
         FabricBlockInteractHandler.register(plugin);
         FabricEntityKillHandler.register(plugin);
+        dev.granite.graniteskills.fabric.loot.FabricMobLootHandler.register(plugin);
         FabricCombatXpHandler.register(plugin);
         FabricStatisticXpHandler.start(plugin);
         FabricSwimmingStatisticCredit.register(plugin);

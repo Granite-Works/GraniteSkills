@@ -4,6 +4,7 @@ import dev.granite.graniteskills.common.config.Option;
 import dev.granite.graniteskills.common.loot.CustomItemParser;
 import dev.granite.graniteskills.common.loot.LootManager;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.loot.context.FabricMobContextProvider;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -20,6 +21,7 @@ public final class FabricLootManager extends LootManager {
         super(plugin);
         this.plugin = plugin;
         this.lootLoader = new FabricLootLoader(plugin, this);
+        registerContextProvider(new FabricMobContextProvider());
     }
 
     @Override
