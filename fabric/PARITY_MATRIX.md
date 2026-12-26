@@ -30,11 +30,11 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 | 2 | Boss bar `boss_bar.mode` (per-skill bars) and `animate_progress` | `bukkit/ui/BossBarManager.java:61,93,97` | `FabricBossBarManager` never reads either | Missing ✔ |
 | 3 | Mob loot tables: owner-created `loot/mob.yml` + `mobs:` pool filter | `MobLootHandler.java:52-87`, `MobContextProvider` | No mob handler/context in `FabricLootManager` | Missing ✔ (no default `mob.yml` ships on either side) |
 | 4 | Enchantments on loot items | `ItemLootParser.java:9-17` | `FabricItemLootParser` plain stacks | Missing |
-| 5 | Sugar Rush extends Speed/Jump Boost from **splash** potions | `AgilityAbilities.java:63-87` | Drink path only (`FabricAgilityAbilities.java:86`) | Partial ✔ |
-| 6 | Bleed kills credit Fighting XP | `EntityLeveler.java:303` | Not checked in `FabricEntityKillHandler` | Missing |
-| 7 | `source.entity.give_alchemy_on_potion_combat` | `EntityLeveler.java:166` | Never read | Missing ✔ |
-| 8 | Bone-meal / cauldron-fill metadata (avoid repeat interact XP) | `BlockLeveler.java:112` | No equivalent in `FabricBlockInteractHandler` | Partial |
-| 9 | Spawner mark inherited on split/transform (slime split, drowned) | `EntityLeveler.java:273` | Marked at spawn only (`ServerWorldSpawnerMixin`) | Partial |
+| 5 | Sugar Rush extends Speed/Jump Boost from **splash** potions | `AgilityAbilities.java:63-87` | `FabricAgilityAbilities.applySugarRushSplash` from splash hit | **Done** (gameplay) |
+| 6 | Bleed kills credit Fighting XP | `EntityLeveler.java:303` | `FabricBleedListener` kill credit + `FabricEntityKillHandler` fallback | **Done** (gameplay) |
+| 7 | `source.entity.give_alchemy_on_potion_combat` | `EntityLeveler.java:166` | `ProjectileKillCredit` + `FabricCombatXpHandler` honor option | **Done** (gameplay) |
+| 8 | Bone-meal / cauldron-fill metadata (avoid repeat interact XP) | `BlockLeveler.java:112` | `FabricBlockInteractMarks` + bonemeal/cauldron hooks | **Done** (gameplay) |
+| 9 | Spawner mark inherited on split/transform (slime split, drowned) | `EntityLeveler.java:273` | `AbstractCubeMob` split + `Mob.convertTo` mixins | **Done** (gameplay) |
 | 10 | Double Drop honours silk-touch/loot rules via `LootDropEvent` | `DoubleDropTrait.java:40,104` | Duplicates raw break drops (`FabricDoubleDrop.java:20`) | Partial |
 | 11 | "Not enough mana" message localized with amounts | `BukkitManaAbilityManager.java:75-81` | `NOT_ENOUGH_MANA` with `{mana}`/`{current_mana}`/`{max_mana}` via ability message channel | **Done** (config-wiring) |
 | 12 | Mana ability descriptions fill provider placeholders | `BukkitManaAbilityManager.java:85-91` | `getBaseDescription` applies `FabricManaAbilityDescPlaceholders` | **Done** (config-wiring) |
@@ -45,10 +45,10 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 | 17 | `try_detect_client_language` on join | `PlayerJoinQuit.java:86-93` | `FabricEventHandler.callUserLoadEvent` | **Done** (config-wiring) |
 | 18 | `graniteskills.leaderboard.exclude` permission | `BukkitLeaderboardExclusion.java:14-28` | File-only exclusion | Missing |
 | 19 | `damage.correct_last_damage` (i-frame fix) | `DamageListener.java:67` | Not ported | Missing |
-| 20 | Fleeting ends immediately on heal | `AgilityAbilities.java:222` (`EntityRegainHealthEvent`) | 5 s poll (`FabricAgilityAbilities.java:33-44`) | Partial ✔ |
+| 20 | Fleeting ends immediately on heal | `AgilityAbilities.java:222` (`EntityRegainHealthEvent`) | `LivingEntityHealMixin` + 5 s poll backup | **Done** (gameplay) |
 | 21 | Recovery applies to custom trait regen | `EnduranceAbilities.java:81` (`CustomRegenEvent`) | Vanilla heal paths only | Partial |
-| 22 | Piercing can also roll on hit | `ArcheryAbilities.java:92,179` | Shoot only (`BowItemChargedShotMixin.java:39`) | Partial |
-| 23 | Lucky Miner on placed ores | `BlockLeveler.java:88` | Placed + `check_replace` hard-denies | Partial |
+| 22 | Piercing can also roll on hit | `ArcheryAbilities.java:92,179` | Shoot + `FabricDamagePipeline` on arrow hit | **Done** (gameplay) |
+| 23 | Lucky Miner on placed ores | `BlockLeveler.java:88` | `FabricBlockBreakHandler` still runs gathering luck on placed mineral ores | **Done** (gameplay) |
 | 24 | `allow_harvest` requirement on all harvestables | `RequirementListener` harvest event | Mixin-covered crops only (`FabricHarvestRequirement`) | Partial |
 | 25 | Treecapitator skips WorldEdit wand | `Treecapitator#materialMatches` | Omitted (documented) | Partial — likely N/A on Fabric |
 | 26 | Menu text in non-English locales | Slate + `messages_*.yml` | Some English literals (`FabricMenuPresentation.java:127`) | Partial |

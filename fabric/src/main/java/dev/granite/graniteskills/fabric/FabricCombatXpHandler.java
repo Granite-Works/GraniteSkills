@@ -26,6 +26,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -346,7 +347,7 @@ public final class FabricCombatXpHandler {
         return null;
     }
 
-    private static EntityDamagers classifyPlayerEventDamager(DamageSource source) {
+    private EntityDamagers classifyPlayerEventDamager(DamageSource source) {
         Entity direct = source.getDirectEntity();
         if (direct instanceof ServerPlayer) {
             DamageCause c = FabricDamageCauseMapper.toApiCause(source);
@@ -358,6 +359,11 @@ public final class FabricCombatXpHandler {
         if (direct instanceof Projectile) {
             Entity owner = ((Projectile) direct).getOwner();
             if (owner instanceof ServerPlayer) {
+                if (direct instanceof AbstractThrownPotion
+                        && Skills.ALCHEMY.isEnabled()
+                        && plugin.configBoolean(Option.SOURCE_ENTITY_GIVE_ALCHEMY_ON_POTION_COMBAT)) {
+                    return EntityDamagers.THROWN_POTION;
+                }
                 return EntityDamagers.PROJECTILE;
             }
         }

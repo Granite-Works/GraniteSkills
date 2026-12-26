@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -42,6 +43,54 @@ public final class FabricAgilityAbilities extends FabricAbilityImpl {
                 }
             }
         }, 5, 5, TimeUnit.SECONDS);
+    }
+
+    public static void onPlayerHealed(ServerPlayer player) {
+        FabricGraniteSkills plugin = FabricGraniteSkills.getInstance();
+        if (plugin == null) {
+            return;
+        }
+        FabricAgilityAbilities self = plugin.getAbilityManager().getAbilityImpl(FabricAgilityAbilities.class);
+        self.removeFleetingIfRecovered(player);
+    }
+
+    /**
+     * Bukkit {@code AgilityAbilities#sugarRushSplash}: extend Speed/Jump Boost from splash potions on agility players.
+     */
+    public static void applySugarRushSplash(ServerLevel level, Vec3 splashAt, ItemStack stack) {
+        FabricGraniteSkills plugin = FabricGraniteSkills.getInstance();
+        if (plugin == null || level.isClientSide()) {
+            return;
+        }
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        if (contents == null) {
+            return;
+        }
+        FabricAgilityAbilities self = plugin.getAbilityManager().getAbilityImpl(FabricAgilityAbilities.class);
+        var ability = Abilities.SUGAR_RUSH;
+        if (self.isDisabled(ability)) {
+            return;
+        }
+        boolean hasRushEffect = false;
+        for (MobEffectInstance template : contents.getAllEffects()) {
+            if (template.getEffect().equals(MobEffects.SPEED) || template.getEffect().equals(MobEffects.JUMP_BOOST)) {
+                hasRushEffect = true;
+                break;
+            }
+        }
+        if (!hasRushEffect) {
+            return;
+        }
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            if (!player.level().equals(level) || !player.isAffectedByPotions()) {
+                continue;
+            }
+            double intensity = splashIntensity(splashAt, player);
+            if (intensity <= 0) {
+                continue;
+            }
+            self.sugarRushSplash(player, contents, intensity);
+        }
     }
 
     public static void onConsume(FabricGraniteSkills plugin, ServerPlayer player, ItemStack stack) {
@@ -81,6 +130,34 @@ public final class FabricAgilityAbilities extends FabricAbilityImpl {
         User user = plugin.getUserManager().getUser(player.getUUID());
         double reduction = getValue(ability, user) / 100.0;
         return (float) (amount * (1.0 - reduction));
+    }
+
+    private void sugarRushSplash(ServerPlayer player, PotionContents contents, double intensity) {
+        var ability = Abilities.SUGAR_RUSH;
+        if (failsChecks(player, ability)) {
+            return;
+        }
+        User user = plugin.getUserManager().getUser(player.getUUID());
+        if (user.getAbilityLevel(ability) <= 0) {
+            return;
+        }
+        double multiplier = 1.0 + getValue(ability, user) / 100.0;
+        for (MobEffectInstance effect : contents.getAllEffects()) {
+            if (!effect.getEffect().equals(MobEffects.SPEED) && !effect.getEffect().equals(MobEffects.JUMP_BOOST)) {
+                continue;
+            }
+            int duration = (int) (effect.getDuration() * multiplier * intensity);
+            if (duration <= 0) {
+                continue;
+            }
+            player.addEffect(new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier()));
+        }
+    }
+
+    private static double splashIntensity(Vec3 splashAt, ServerPlayer player) {
+        double distance = splashAt.distanceTo(player.position());
+        double impact = 1.0 - distance / 4.0;
+        return impact > 0 ? impact : 0;
     }
 
     private void sugarRush(ServerPlayer player, ItemStack stack) {

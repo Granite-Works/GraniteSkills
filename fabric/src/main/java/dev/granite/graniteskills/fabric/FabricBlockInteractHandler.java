@@ -53,6 +53,13 @@ public final class FabricBlockInteractHandler {
         if (state.isAir()) {
             return;
         }
+        ItemStack held = sp.getItemInHand(hand);
+        if (FabricBlockInteractMarks.isManualCauldronFillInteraction(state, held)) {
+            FabricBlockInteractMarks.markManualCauldronFill(sw, pos);
+        }
+        if (FabricBlockInteractMarks.shouldSkipInteract(plugin, sw, pos, state, held)) {
+            return;
+        }
 
         SkillSource<BlockXpSource> skillSource = findSource(plugin, state, BlockXpSource.BlockTriggers.INTERACT);
         boolean collecting = false;
@@ -64,8 +71,7 @@ public final class FabricBlockInteractHandler {
             return;
         }
 
-        ItemStack stack = sp.getItemInHand(hand);
-        if (collecting && !passesCollectItemChecks(state, stack)) {
+        if (collecting && !passesCollectItemChecks(state, held)) {
             return;
         }
 

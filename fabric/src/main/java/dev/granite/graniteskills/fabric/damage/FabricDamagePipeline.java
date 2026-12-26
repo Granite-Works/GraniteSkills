@@ -89,6 +89,9 @@ public final class FabricDamagePipeline {
             abilities.applyAbilityAttackDamage(meta, attackingPlayer);
             FabricAttackDamageApplier.apply(plugin, meta, attackingPlayer);
             if (skillsType == DamageType.BOW) {
+                if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
+                    FabricArcheryAbilities.applyPiercing(attackingPlayer, arrow, Double.NaN);
+                }
                 FabricArcheryAbilities.applyStun(attackingPlayer, target, Double.NaN);
             }
         }
