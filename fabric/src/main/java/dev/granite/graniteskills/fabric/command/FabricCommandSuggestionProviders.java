@@ -9,7 +9,6 @@ import dev.granite.graniteskills.api.skill.Skill;
 import dev.granite.graniteskills.api.stat.Stat;
 import dev.granite.graniteskills.api.trait.Trait;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
-import dev.granite.graniteskills.fabric.menu.FabricMenuKeys;
 import net.minecraft.commands.CommandSourceStack;
 
 import java.io.File;
@@ -33,18 +32,8 @@ public final class FabricCommandSuggestionProviders {
     public static SuggestionProvider<CommandSourceStack> builtInOpenMenuIds() {
         return (context, builder) -> {
             String remaining = builder.getRemaining();
-            for (String id :
-                    new String[] {
-                            FabricMenuKeys.SKILLS,
-                            FabricMenuKeys.STATS,
-                            FabricMenuKeys.LEVEL_PROGRESSION,
-                            FabricMenuKeys.STAT_INFO,
-                            FabricMenuKeys.SOURCES,
-                            FabricMenuKeys.UNCLAIMED_ITEMS,
-                            FabricMenuKeys.LEADERBOARD,
-                            FabricMenuKeys.ABILITIES
-                    }) {
-                String r = remaining.toLowerCase(Locale.ROOT);
+            String r = remaining.toLowerCase(Locale.ROOT);
+            for (String id : FabricCommandBuiltInMenuId.OPENVIA_COMMAND) {
                 if (remaining.isEmpty() || id.startsWith(r)) {
                     builder.suggest(id);
                 }

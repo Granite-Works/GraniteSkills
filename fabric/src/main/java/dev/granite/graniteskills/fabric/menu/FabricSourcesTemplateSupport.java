@@ -209,6 +209,7 @@ public final class FabricSourcesTemplateSupport {
         if (backStack.isEmpty() || sortStack.isEmpty()) {
             return false;
         }
+        FabricSourceSortPresentation.applySortItemLore(sortStack.get(), plugin, sort, locale);
 
         Optional<ItemStack> prevOpt = Optional.empty();
         Optional<ItemStack> nextOpt = Optional.empty();

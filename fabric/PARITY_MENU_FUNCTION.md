@@ -19,8 +19,8 @@
 
 ## Known gaps (from `PARITY_MATRIX.md` P3)
 
-1. `/skills openmenu` — Paper opens any registered Slate id; Fabric built-in ids only.
-2. `sources` — no Slate `sorter` / `use_track` / mid-session reload.
+1. `/skills openmenu` — Paper opens any registered Slate id; Fabric supports **built-in** ids via literals and `openmenu <menu_name> …` (not custom Slate menus).
+2. `sources` — no Slate `use_track` / mid-session reload (`sorter` lore matches Paper).
 3. Row 26 — deeper menu strings still `en_us.json`/literals vs Paper `messages_*.yml` (hub rows localized this batch).
 4. Skill/stats hub layout differs; **info** on cards must match Paper.
 

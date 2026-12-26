@@ -28,17 +28,6 @@ import java.util.Optional;
 
 public final class FabricMenuPresentation {
 
-    public static final Map<String, String> STAT_HUB_SHORT_DESCRIPTIONS = Map.ofEntries(
-            Map.entry("strength", "Increases physical damage."),
-            Map.entry("crit_chance", "Increases chance to land critical hits."),
-            Map.entry("crit_damage", "Increases damage dealt by critical hits."),
-            Map.entry("health", "Increases your maximum HP."),
-            Map.entry("regeneration", "Improves natural health recovery."),
-            Map.entry("toughness", "Reduces incoming damage."),
-            Map.entry("luck", "Improves chance-based rewards."),
-            Map.entry("wisdom", "Improves magical and experience-based scaling."),
-            Map.entry("speed", "Increases movement speed."));
-
     private static final Map<String, Item> SKILL_ROW_ITEMS = Map.ofEntries(
             Map.entry("farming", Items.IRON_HOE),
             Map.entry("foraging", Items.IRON_AXE),
@@ -71,14 +60,6 @@ public final class FabricMenuPresentation {
     }
 
     private FabricMenuPresentation() {
-    }
-
-    public static String statHubShortDescription(Stat stat) {
-        if (stat == null) {
-            return "";
-        }
-        return STAT_HUB_SHORT_DESCRIPTIONS.getOrDefault(
-                stat.getId().getSimpleName().toLowerCase(Locale.ROOT), "");
     }
 
     /**
@@ -135,9 +116,6 @@ public final class FabricMenuPresentation {
         List<Component> lines = new ArrayList<>();
         lines.add(FabricGraniteText.key("graniteskills.granite.menu.stat_info_lore_value", value));
         String desc = msg.getStatDescription(stat, locale, false);
-        if (desc == null || desc.isEmpty()) {
-            desc = statHubShortDescription(stat);
-        }
         if (desc != null && !desc.isEmpty()) {
             FabricMenuLoreFormatting.appendWrappedFormattedLore(plugin, lines, desc, 4, 400);
         }

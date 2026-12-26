@@ -64,7 +64,7 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 | `/skills version` update check + `graniteskills.checkupdates` join notice | `SkillsRootCommand.java:329-337`, `PlayerJoinQuit.java:102-105` | Version only | Partial |
 | `/skills transfer <uuidFrom> <uuidTo>` | `SkillsRootCommand.java:355-358` | Names + `confirm` | Partial — accept UUIDs too |
 | `/skills reload` output | `ReloadExecutor` messages | Plain text | Partial |
-| `/skills openmenu <any Slate menu>` | `OpenMenuCommand.java:26-57` | Built-in ids only | Partial (follows menu work) |
+| `/skills openmenu <any Slate menu>` | `OpenMenuCommand.java:26-57` | Built-in ids via literals + `openmenu <menu_name> …` | Partial — custom Slate menus N/A |
 | Help/description text from messages files | ACF `%desc_*` | Static `en_us.json` | Partial |
 
 Fabric-only commands kept as QoL: `/graniteskills` root, top-level `/multiplier` `/toggle` `/lang` `/claimitems` `/sources` `/backup` `/armor`, `/skills xp view`, `/skilllevel view`, `/skills templates`, `/xpdiag`, `/respawndiag`, `/gsdiag`, extended preset/backup/storage subcommands.
