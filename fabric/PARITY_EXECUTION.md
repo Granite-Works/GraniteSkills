@@ -13,10 +13,11 @@ Delivery: **one branch + PR per batch**, merge after CI green. **Out of scope:**
 | Loot | — | `loot/mob.yml` + `mobs:` filter, enchant rolls, Double Drop + `FabricLootDropHook` |
 
 ## Queued (in order)
-2. **Menus (function)** — Same actions/info as Paper in skills/stats/sources/abilities/leaderboard/progression; keep GraniteLib QoL layout.
-3. **API events** — Fabric listener surface for damage/entity XP, mana abilities, loot, items, `CustomRegenEvent` (unblocks Recovery parity).
-4. **multi_break** — `multi_break:` config + compat diagnostics; defaults preserve current behavior.
-5. **Classic menus (optional)** — Paper YAML/Slate layer on top of GraniteLib after function parity.
+
+1. **Menus (function)** — Same actions/info as Paper in skills/stats/sources/abilities/leaderboard/progression; keep GraniteLib QoL layout.
+2. **API events** — Fabric listener surface for damage/entity XP, mana abilities, loot, items, `CustomRegenEvent` (unblocks Recovery parity).
+3. **multi_break** — `multi_break:` config + compat diagnostics; defaults preserve current behavior.
+4. **Classic menus (optional)** — Paper YAML/Slate layer on top of GraniteLib after function parity.
 
 ## Fold in when touching nearby code
 
