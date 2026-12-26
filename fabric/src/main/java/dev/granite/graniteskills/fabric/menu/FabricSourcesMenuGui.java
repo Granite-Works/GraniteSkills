@@ -5,6 +5,7 @@ import dev.granite.graniteskills.api.source.XpSource;
 import dev.granite.graniteskills.api.util.NumberUtil;
 import dev.granite.graniteskills.common.user.User;
 import dev.granite.graniteskills.fabric.FabricGraniteSkills;
+import dev.granite.graniteskills.fabric.FabricSourceMenuItems;
 import dev.granite.graniteskills.fabric.command.FabricSourceSortType;
 import dev.granite.graniteskills.fabric.command.FabricSourcesListSupport;
 import dev.granite.graniteskills.fabric.command.FabricSourcesRuntimeDiagnostics;
@@ -131,6 +132,10 @@ final class FabricSourcesMenuGui {
                         XpSource s = sub.get(i);
                         int slot = sourceSlotInPage(i);
                         ItemStack rowStack = sourceStack(plugin, s, lo);
+                        if (plugin.getItemRegistry().getSourceMenuItems() instanceof FabricSourceMenuItems fsmi) {
+                            rowStack = FabricMenuPresentation.mergeSourceRowFromRegistry(fsmi, s, rowStack);
+                            FabricMenuTooltipPresentation.suppressVanillaMechanicsTooltip(rowStack);
+                        }
                         plannedRows.add(FabricSourcesRuntimeDiagnostics.plannedRow(slot, rowStack));
                         inv.setItem(slot, rowStack);
                     }
