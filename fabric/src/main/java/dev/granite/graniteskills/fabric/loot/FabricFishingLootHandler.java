@@ -170,15 +170,16 @@ public final class FabricFishingLootHandler extends AbstractLootHandler {
 
     private void giveFishingItemLoot(ServerPlayer player, FishingHook bobber, FabricItemLoot loot,
             XpSource source, Skill skill) {
-        ItemStack template = FabricLootTemplateSupplier.supplyTemplate(loot.getItem());
-        if (template == null || template.isEmpty()) {
+        LootTable lootTable = plugin.getFabricLootManager().getLootTable(skill.getId());
+        ItemStack drop = FabricLootItemSupplier.supplyItem(plugin, lootTable, loot.getItem());
+        drop = FabricLootItemDamage.applyDamage(drop, loot.getMinDamage(), loot.getMaxDamage());
+        if (drop == null || drop.isEmpty()) {
             return;
         }
         int amount = generateAmount(loot.getMinAmount(), loot.getMaxAmount());
         if (amount <= 0) {
             return;
         }
-        ItemStack drop = template.copy();
         drop.setCount(amount);
 
         Entity hooked = bobber.getHookedIn();

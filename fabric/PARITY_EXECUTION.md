@@ -10,10 +10,9 @@ Delivery: **one branch + PR per batch**, merge after CI green. **Out of scope:**
 | Config-wiring | #9 | Sound, jobs config, mana messages, commands |
 | Gameplay | #10 | Sugar Rush splash, bleed kills, block marks, spawner inherit, Piercing/Fleeting/Lucky Miner, alchemy potion config |
 | Boss bar animate | #11 | `animate_progress` only; not `mode: multi` |
+| Loot | — | `loot/mob.yml` + `mobs:` filter, enchant rolls, Double Drop + `FabricLootDropHook` |
 
 ## Queued (in order)
-
-1. **Loot** — `loot/mob.yml` + mob filter, enchanted loot items, Double Drop + silk/loot rules, internal `LootDropEvent` hook for Fabric.
 2. **Menus (function)** — Same actions/info as Paper in skills/stats/sources/abilities/leaderboard/progression; keep GraniteLib QoL layout.
 3. **API events** — Fabric listener surface for damage/entity XP, mana abilities, loot, items, `CustomRegenEvent` (unblocks Recovery parity).
 4. **multi_break** — `multi_break:` config + compat diagnostics; defaults preserve current behavior.
