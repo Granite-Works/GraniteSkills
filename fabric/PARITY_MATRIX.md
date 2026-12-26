@@ -27,7 +27,7 @@ All 13 XP source types, all 70 passive abilities, all 8 mana abilities, all 19 t
 | # | Gap | Paper | Fabric | Status |
 |---|---|---|---|---|
 | 1 | Level-up sound ignores `leveler.sound.type/category/volume/pitch` | `BukkitLevelManager.java:103-113` | `FabricLevelManager.playLevelUpSound` reads all four (Bukkit enum or registry id) and sends to the leveling player only; it was previously inaudible to them (`Player#playSound` excludes self) | **Done** (config-wiring) |
-| 2 | Boss bar `boss_bar.mode` (per-skill bars) and `animate_progress` | `bukkit/ui/BossBarManager.java:61,93,97` | `FabricBossBarManager` never reads either | Missing ✔ |
+| 2 | Boss bar `boss_bar.mode` (per-skill bars) and `animate_progress` | `bukkit/ui/BossBarManager.java:61,93,97` | `animate_progress` honored (2-tick fill like Paper); `mode: multi` not ported (default `single` matches Fabric’s one-bar-per-player) | Partial — animate **Done** |
 | 3 | Mob loot tables: owner-created `loot/mob.yml` + `mobs:` pool filter | `MobLootHandler.java:52-87`, `MobContextProvider` | No mob handler/context in `FabricLootManager` | Missing ✔ (no default `mob.yml` ships on either side) |
 | 4 | Enchantments on loot items | `ItemLootParser.java:9-17` | `FabricItemLootParser` plain stacks | Missing |
 | 5 | Sugar Rush extends Speed/Jump Boost from **splash** potions | `AgilityAbilities.java:63-87` | `FabricAgilityAbilities.applySugarRushSplash` from splash hit | **Done** (gameplay) |

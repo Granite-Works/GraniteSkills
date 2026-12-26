@@ -66,7 +66,10 @@ public final class FabricBossBarManager {
         if (tick % every != 0) {
             return;
         }
-        float progress = levelXp <= 0 ? 1f : (float) Math.min(1.0, Math.max(0.0, currentXp / levelXp));
+        float progressNew = levelXp <= 0 ? 1f : (float) Math.min(1.0, Math.max(0.0, currentXp / levelXp));
+        double xpBefore = Math.max(0.0, currentXp - xpGained);
+        float progressOld = levelXp <= 0 ? 1f : (float) Math.min(1.0, Math.max(0.0, xpBefore / levelXp));
+        boolean animate = plugin.configBoolean(Option.BOSS_BAR_ANIMATE_PROGRESS);
         Locale locale = user.getLocale();
         ActionBarMessage key = maxed
                 ? (income > 0 ? ActionBarMessage.BOSS_BAR_INCOME_MAXED : ActionBarMessage.BOSS_BAR_MAXED)
@@ -88,12 +91,28 @@ public final class FabricBossBarManager {
             return created;
         });
         bar.setName(Component.literal(text));
-        bar.setProgress(progress);
         bar.setColor(color);
+        if (animate && progressOld < progressNew) {
+            bar.setProgress(progressOld);
+        } else {
+            bar.setProgress(progressNew);
+        }
         if (!bar.getPlayers().contains(player)) {
             bar.addPlayer(player);
         }
         int seen = tick;
+        if (animate && progressOld < progressNew) {
+            float target = progressNew;
+            plugin.getScheduler().scheduleSync(() -> {
+                if (generation.getOrDefault(player.getUUID(), -1) != seen) {
+                    return;
+                }
+                ServerBossEvent current = bars.get(player.getUUID());
+                if (current != null) {
+                    current.setProgress(target);
+                }
+            }, 2 * 50L, TimeUnit.MILLISECONDS);
+        }
         long stayMillis = Math.max(1, plugin.configInt(Option.BOSS_BAR_STAY_TIME)) * 50L;
         plugin.getScheduler().scheduleSync(() -> {
             if (generation.getOrDefault(player.getUUID(), -1) != seen) {
